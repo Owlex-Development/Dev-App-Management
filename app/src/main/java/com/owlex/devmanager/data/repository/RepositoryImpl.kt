@@ -71,7 +71,7 @@ class CatalogRepositoryImpl @Inject constructor(
         }
 
     override fun observeInvestors(): Flow<List<Investor>> =
-        investors.observeAll().map { list -> list.map { Investor(it.id, it.name) } }
+        investors.observeAll().map { list -> list.map { Investor(it.id, it.name, it.phone) } }
 
     override fun observeCategories(): Flow<List<Category>> =
         categories.observeAll().map { list -> list.map { Category(it.id, it.name) } }

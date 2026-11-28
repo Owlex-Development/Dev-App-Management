@@ -127,3 +127,9 @@
 - POS: the held-carts chip is gone from the category row; a round floating button (with a count badge) sits at the bottom end and opens the held carts sheet. It lifts above the cart bar when the cart is open.
 - Settings has a "Load demo data" item (`DemoViewModel`): categories, suppliers, an investor, 13 products (low stock, out of stock, expired, expiring soon, kilogram/liter, packs, investor profit), purchases with debt, full payment and credit, clients with debt, credit and no activity, and sales. Safe to press twice. No schema change, no new library.
 - `Reveal` moved to `ui/components/Motion.kt` and is used by Inventory, Suppliers, Clients, Notifications and Settings, same fade and slide-up entrance as the POS page (inventory cards are staggered).
+
+## Investors page
+- New root page Investors (drawer, searchable) with two tabs. Investors: list with phone, WhatsApp/call, product count, edit and delete (same pattern as Clients). Investments: one accordion per investor with stock value (cost of their stock), profit share earned, paid out, and what is owed (or paid in advance), the linked products with share %, stock value, sold quantity and profit, a "Pay investor" dialog and a payments history sheet.
+- Linking: the product form already picks the investor and rate; the page reads those links. Deleting an investor removes their payments and leaves their products without an investor.
+- Data: table `investor_payments` (schema v8 with explicit migration), `InvestorRepository`, `InvestorsViewModel`. Icon trend-up (Linear/Bold) converted from Iconsax.
+- Demo data adds Partner B, Partner C and a partner with no products, links five products to investors, adds two investor products and a sale, and records payouts. Pressing the button on an older demo only adds the investor part.

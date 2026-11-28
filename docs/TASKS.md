@@ -196,3 +196,10 @@
 - [x] Demo data loader in Settings
 - [x] Shared page entrance animation (`Reveal`) on all main pages
 - [ ] Verify on a device and tune animation delays
+
+## Round: investors page
+- [x] Investors page with Investors / Investments tabs
+- [x] Investor-product link shown per investor with profit share
+- [x] Payouts and history (schema v8)
+- [x] Demo data with investors and linked products
+- [ ] Verify on a device

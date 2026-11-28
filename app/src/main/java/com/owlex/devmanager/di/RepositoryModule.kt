@@ -16,5 +16,6 @@ abstract class RepositoryModule {
     @Binds abstract fun bindCatalog(impl: CatalogRepositoryImpl): CatalogRepository
     @Binds abstract fun bindClients(impl: com.owlex.devmanager.data.repository.ClientRepositoryImpl): com.owlex.devmanager.domain.repository.ClientRepository
     @Binds abstract fun bindSales(impl: com.owlex.devmanager.data.repository.SaleRepositoryImpl): com.owlex.devmanager.domain.repository.SaleRepository
+    @Binds abstract fun bindInvestors(impl: com.owlex.devmanager.data.repository.InvestorRepositoryImpl): com.owlex.devmanager.domain.repository.InvestorRepository
     @Binds abstract fun bindPurchases(impl: com.owlex.devmanager.data.repository.PurchaseRepositoryImpl): com.owlex.devmanager.domain.repository.PurchaseRepository
 }

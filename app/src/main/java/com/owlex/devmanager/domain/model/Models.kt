@@ -5,7 +5,36 @@ enum class SaleUnit { UNIT, KILOGRAM, LITER }
 
 data class Supplier(val id: Long, val name: String, val phone: String? = null, val productCount: Int = 0)
 
-data class Investor(val id: Long, val name: String)
+data class Investor(val id: Long, val name: String, val phone: String? = null)
+
+/** One product that belongs to an investor, with how much it has earned for them. */
+data class InvestorProductStat(
+    val productId: Long,
+    val name: String,
+    val quantity: Double,
+    val unit: String,
+    val costCents: Long,
+    val ratePercent: Double,
+    val soldQuantity: Double,
+    /** The investor's share of the profit this product made. */
+    val profitCents: Long,
+) {
+    val stockValueCents: Long get() = Math.round(quantity * costCents)
+}
+
+/** An investor with the money tracked for them: stock they funded, profit share earned and what was paid out. */
+data class InvestorAccount(
+    val investor: Investor,
+    val products: List<InvestorProductStat>,
+    val paidCents: Long,
+) {
+    val stockValueCents: Long get() = products.sumOf { it.stockValueCents }
+    val profitCents: Long get() = products.sumOf { it.profitCents }
+    /** Positive: the shop owes the investor; negative: the investor was paid in advance. */
+    val balanceCents: Long get() = profitCents - paidCents
+}
+
+data class InvestorPaymentRecord(val dateMillis: Long, val amountCents: Long)
 
 data class Category(val id: Long, val name: String)
 

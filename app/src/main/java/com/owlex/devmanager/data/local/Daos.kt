@@ -69,7 +69,33 @@ interface InvestorDao {
 
     @Delete
     suspend fun delete(investor: InvestorEntity)
+
+    @Query("DELETE FROM investor_payments WHERE investorId = :id")
+    suspend fun deletePayments(id: Long)
+
+    @Insert
+    suspend fun insertPayment(payment: InvestorPaymentEntity)
+
+    @Query("SELECT investorId, SUM(amountCents) AS amountCents FROM investor_payments GROUP BY investorId")
+    fun observePaymentTotals(): Flow<List<InvestorPaymentTotals>>
+
+    @Query("SELECT * FROM investor_payments WHERE investorId = :id ORDER BY createdAt DESC")
+    suspend fun paymentsOf(id: Long): List<InvestorPaymentEntity>
+
+    /** What each product that has an investor sold so far, before the investor's share is applied. */
+    @Query(
+        "SELECT si.productId AS productId, SUM(si.quantity) AS soldQuantity, " +
+            "SUM(si.quantity * si.unitPriceCents) AS revenueCents, " +
+            "SUM(si.quantity * (si.unitPriceCents - si.unitCostCents)) AS grossProfitCents " +
+            "FROM sale_items si INNER JOIN products p ON p.id = si.productId " +
+            "WHERE p.investorId IS NOT NULL GROUP BY si.productId",
+    )
+    fun observeProductSales(): Flow<List<InvestorProductSales>>
 }
+
+data class InvestorPaymentTotals(val investorId: Long, val amountCents: Long)
+
+data class InvestorProductSales(val productId: Long, val soldQuantity: Double, val revenueCents: Double, val grossProfitCents: Double)
 
 @Dao
 interface BuyerDao {

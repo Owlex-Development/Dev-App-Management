@@ -134,6 +134,7 @@ private enum class Page(
     Pos(R.string.nav_pos, R.drawable.ix_linear_receipt_2, R.drawable.ix_bold_receipt_2),
     Reports(R.string.nav_reports, R.drawable.ix_linear_chart_2, R.drawable.ix_bold_chart_2),
     Buyers(R.string.page_clients, R.drawable.ix_linear_profile_2user, R.drawable.ix_bold_profile_2user),
+    Investors(R.string.page_investors, R.drawable.ix_linear_trend_up, R.drawable.ix_bold_trend_up),
     Settings(R.string.page_settings, R.drawable.ix_linear_setting_2, R.drawable.ix_bold_setting_2, isRoot = false),
     Notifications(R.string.page_notifications, R.drawable.ix_linear_notification, R.drawable.ix_bold_notification, isRoot = false),
     DesignSystem(R.string.page_gallery, R.drawable.ix_linear_color_swatch, isRoot = false),
@@ -142,7 +143,7 @@ private enum class Page(
 private val Roots = Page.entries.filter { it.isRoot }
 
 /** Pages whose top bar offers the search field. */
-private val Page.searchable: Boolean get() = this == Page.Inventory || this == Page.Suppliers || this == Page.Buyers
+private val Page.searchable: Boolean get() = this == Page.Inventory || this == Page.Suppliers || this == Page.Buyers || this == Page.Investors
 
 /** Where the back arrow leads from a page that is not a root. */
 private fun parentOf(page: Page, origin: Page): Page =
@@ -313,6 +314,7 @@ fun AppRoot(
                         Page.Inventory -> InventoryScreen(query = query)
                         Page.Suppliers -> SuppliersScreen(query = query)
                         Page.Buyers -> ClientsScreen(query = query)
+                        Page.Investors -> com.owlex.devmanager.ui.screens.investors.InvestorsScreen(query = query)
                         Page.Pos -> PosScreen()
                         Page.Notifications -> NotificationsScreen(notifications, onOpen = { n ->
                             // Jump straight to the item in its own page, with its name in the search field.

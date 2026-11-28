@@ -2,14 +2,13 @@ package com.owlex.devmanager.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.owlex.devmanager.data.local.InvestorDao
-import com.owlex.devmanager.data.local.InvestorEntity
 import com.owlex.devmanager.domain.model.Product
 import com.owlex.devmanager.domain.model.PurchaseLine
 import com.owlex.devmanager.domain.model.SaleLine
 import com.owlex.devmanager.domain.model.SaleUnit
 import com.owlex.devmanager.domain.repository.CatalogRepository
 import com.owlex.devmanager.domain.repository.ClientRepository
+import com.owlex.devmanager.domain.repository.InvestorRepository
 import com.owlex.devmanager.domain.repository.ProductRepository
 import com.owlex.devmanager.domain.repository.PurchaseRepository
 import com.owlex.devmanager.domain.repository.SaleRepository
@@ -33,7 +32,7 @@ class DemoViewModel @Inject constructor(
     private val purchases: PurchaseRepository,
     private val clients: ClientRepository,
     private val sales: SaleRepository,
-    private val investors: InvestorDao,
+    private val investors: InvestorRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DemoState.IDLE)
     val state: StateFlow<DemoState> = _state
@@ -42,7 +41,14 @@ class DemoViewModel @Inject constructor(
         if (_state.value == DemoState.LOADING) return
         _state.value = DemoState.LOADING
         viewModelScope.launch {
-            _state.value = if (products.barcodeExists("DEMO0001")) DemoState.ALREADY else { seed(); DemoState.DONE }
+            val loaded = products.barcodeExists("DEMO0001")
+            val investorsLoaded = investors.observeAccounts().first().any { it.investor.name == "Partner B" }
+            _state.value = when {
+                !loaded -> { seed(); seedInvestors(); DemoState.DONE }
+                // Demo data from an older version: only the investor part is missing.
+                !investorsLoaded -> { seedInvestors(); DemoState.DONE }
+                else -> DemoState.ALREADY
+            }
         }
     }
 
@@ -62,7 +68,7 @@ class DemoViewModel @Inject constructor(
         val bev = catalog.addSupplier("Beverage Hub", null)
         catalog.addSupplier("Empty Supplier (no products)", "+212600000005")
 
-        val partner = investors.insert(InvestorEntity(name = "Partner A"))
+        val partner = investors.add("Partner A", "+212600000010")
 
         suspend fun add(p: Product) = products.add(p)
 
@@ -105,5 +111,26 @@ class DemoViewModel @Inject constructor(
         clients.addDebt(sara, 2500)
         clients.receivePayment(youssef, 1500)   // paid extra -> credit
         clients.receivePayment(sara, 1000)
+    }
+
+    /** More investors, products tied to them (with sales, so profit shares exist) and a couple of payouts. */
+    private suspend fun seedInvestors() {
+        val b = investors.add("Partner B", "+212600000011")
+        val c = investors.add("Partner C", "+212600000012")
+        investors.add("Partner D (no products)", null)
+        val existing = products.observeAll().first()
+        suspend fun link(name: String, investor: Long, rate: Double) {
+            existing.firstOrNull { it.name == name }?.let { products.update(it.copy(investorId = investor, investorRatePercent = rate)) }
+        }
+        link("Cola 1L", b, 15.0)
+        link("Potato Chips", b, 12.5)
+        link("Mineral Water 1.5L", c, 25.0)
+        link("White Cheese", c, 30.0)
+        val energy = products.add(Product(name = "Energy Drink", costCents = 1200, priceCents = 1900, barcode = "DEMO0010", quantity = 40.0, lowStockAlert = 10.0, investorId = b, investorRatePercent = 30.0))
+        products.add(Product(name = "Notebook Pack", costCents = 1500, priceCents = 2500, barcode = "DEMO0011", quantity = 60.0, lowStockAlert = 12.0, investorId = c, investorRatePercent = 40.0))
+        sales.sell(listOf(SaleLine(energy, "Energy Drink", 5.0, 1900, 1200)), 9500, 9500, null)
+        val accounts = investors.observeAccounts().first()
+        accounts.firstOrNull { it.investor.name == "Partner A" }?.let { investors.pay(it.investor.id, 1000) }
+        investors.pay(b, 500)
     }
 }

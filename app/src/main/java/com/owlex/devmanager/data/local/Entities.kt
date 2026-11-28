@@ -59,6 +59,15 @@ data class InvestorEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+/** Money paid out to an investor from the profit share they earned. */
+@Entity(tableName = "investor_payments", indices = [Index("investorId")])
+data class InvestorPaymentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val investorId: Long,
+    val amountCents: Long,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
 @Entity(
     tableName = "products",
     foreignKeys = [

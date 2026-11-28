@@ -38,3 +38,4 @@ Layout: `icons/<Style>/<Category>/<name>.svg` — styles: Linear, Bold, Bulk, Br
 - **Linear (added):** message (WhatsApp chat), share, refresh-2
 - **Linear/Bold (added):** notification (bell, notifications page)- **Bold (added):** profile-circle (client bars), shop (supplier bars); Linear shop converted too
 - **Linear (added):** discount-shape (POS discount)
+- **Linear/Bold (added):** trend-up (Investors page)
