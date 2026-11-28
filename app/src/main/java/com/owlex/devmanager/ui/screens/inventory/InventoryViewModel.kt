@@ -30,6 +30,8 @@ data class InventoryUiState(
     /** Products of the selected category. */
     val products: List<Product> = emptyList(),
     val filter: StockFilter = StockFilter.ALL,
+    /** Investor names by id, to show who owns a product. */
+    val investorNames: Map<Long, String> = emptyMap(),
 )
 
 @HiltViewModel
@@ -44,7 +46,7 @@ class InventoryViewModel @Inject constructor(
     private val filter = MutableStateFlow(StockFilter.ALL)
 
     val uiState: StateFlow<InventoryUiState> = combine(
-        products.observeAll(), catalog.observeCategories(), selected, editing, query, filter,
+        products.observeAll(), catalog.observeCategories(), selected, editing, query, filter, catalog.observeInvestors(),
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val all = values[0] as List<Product>
@@ -54,6 +56,8 @@ class InventoryViewModel @Inject constructor(
         val edit = values[3] as Boolean
         val q = values[4] as String
         val f = values[5] as StockFilter
+        @Suppress("UNCHECKED_CAST")
+        val owners = values[6] as List<com.owlex.devmanager.domain.model.Investor>
         // A deleted category falls back to "All".
         val active = sel?.takeIf { id -> categories.any { it.id == id } }
         InventoryUiState(
@@ -70,6 +74,7 @@ class InventoryViewModel @Inject constructor(
                 else -> all.filter { it.categoryId == active }
             }.filter { matches(it, f) },
             filter = f,
+            investorNames = owners.associate { it.id to it.name },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InventoryUiState())
 

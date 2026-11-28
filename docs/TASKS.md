@@ -203,3 +203,9 @@
 - [x] Payouts and history (schema v8)
 - [x] Demo data with investors and linked products
 - [ ] Verify on a device
+
+## Round: investor ownership model
+- [x] Shop commission instead of investor share, schema v9 migration
+- [x] "Owned by" label in inventory
+- [x] Purchase of investor stock becomes investor debt; repayment and payout ledgers
+- [ ] Verify on a device; decide how to record stock losses (expired or damaged) against the investor

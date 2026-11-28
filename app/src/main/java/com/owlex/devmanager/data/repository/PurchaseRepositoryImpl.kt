@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.combine
 class PurchaseRepositoryImpl @Inject constructor(
     private val purchases: PurchaseDao,
     private val suppliers: SupplierDao,
+    private val products: com.owlex.devmanager.data.local.ProductDao,
+    private val investors: com.owlex.devmanager.data.local.InvestorDao,
 ) : PurchaseRepository {
 
     override fun observeAccounts(): Flow<List<SupplierAccount>> = combine(
@@ -45,6 +47,14 @@ class PurchaseRepositoryImpl @Inject constructor(
             stock = lines.associate { it.productId to it.quantity },
             items = lines.map { PurchaseItemEntity(purchaseId = 0, productName = it.name, quantity = it.quantity, unitCostCents = it.unitCostCents) },
         )
+        // Stock that belongs to an investor is paid by the shop first, so the cost becomes the investor's debt.
+        lines.forEach { line ->
+            val owner = products.getById(line.productId)?.investorId ?: return@forEach
+            val cost = Math.round(line.quantity * line.unitCostCents)
+            if (cost > 0) {
+                investors.insertEntry(com.owlex.devmanager.data.local.InvestorEntryEntity(investorId = owner, amountCents = cost, note = line.name))
+            }
+        }
     }
 
     override suspend fun statement(supplierId: Long, limit: Int): SupplierStatement {

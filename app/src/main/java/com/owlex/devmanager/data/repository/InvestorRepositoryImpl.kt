@@ -2,11 +2,13 @@ package com.owlex.devmanager.data.repository
 
 import com.owlex.devmanager.data.local.InvestorDao
 import com.owlex.devmanager.data.local.InvestorEntity
+import com.owlex.devmanager.data.local.InvestorEntryEntity
 import com.owlex.devmanager.data.local.InvestorPaymentEntity
 import com.owlex.devmanager.data.local.ProductDao
 import com.owlex.devmanager.domain.model.Investor
 import com.owlex.devmanager.domain.model.InvestorAccount
-import com.owlex.devmanager.domain.model.InvestorPaymentRecord
+import com.owlex.devmanager.domain.model.InvestorHistoryKind
+import com.owlex.devmanager.domain.model.InvestorHistoryRecord
 import com.owlex.devmanager.domain.model.InvestorProductStat
 import com.owlex.devmanager.domain.repository.InvestorRepository
 import javax.inject.Inject
@@ -23,7 +25,13 @@ class InvestorRepositoryImpl @Inject constructor(
 
     override fun observeAccounts(): Flow<List<InvestorAccount>> = combine(
         investors.observeAll(), products.observeAll(), investors.observeProductSales(), investors.observePaymentTotals(),
-    ) { people, allProducts, sales, payments ->
+        investors.observeEntryTotals(),
+    ) { values ->
+        @Suppress("UNCHECKED_CAST") val people = values[0] as List<com.owlex.devmanager.data.local.InvestorEntity>
+        @Suppress("UNCHECKED_CAST") val allProducts = values[1] as List<com.owlex.devmanager.data.local.ProductEntity>
+        @Suppress("UNCHECKED_CAST") val sales = values[2] as List<com.owlex.devmanager.data.local.InvestorProductSales>
+        @Suppress("UNCHECKED_CAST") val payments = values[3] as List<com.owlex.devmanager.data.local.InvestorPaymentTotals>
+        @Suppress("UNCHECKED_CAST") val entries = values[4] as List<com.owlex.devmanager.data.local.InvestorEntryTotals>
         val salesByProduct = sales.associateBy { it.productId }
         people.map { person ->
             val stats = allProducts.filter { it.investorId == person.id }.map { p ->
@@ -31,14 +39,19 @@ class InvestorRepositoryImpl @Inject constructor(
                 val sold = salesByProduct[p.id]
                 InvestorProductStat(
                     productId = p.id, name = p.name, quantity = p.quantity, unit = p.unit, costCents = p.costCents,
-                    ratePercent = rate, soldQuantity = sold?.soldQuantity ?: 0.0,
-                    profitCents = Math.round((sold?.grossProfitCents ?: 0.0) * rate / 100.0),
+                    commissionPercent = rate, soldQuantity = sold?.soldQuantity ?: 0.0,
+                    revenueCents = Math.round(sold?.revenueCents ?: 0.0),
+                    // A product sold at a loss earns the shop nothing: the loss is the investor's.
+                    commissionCents = Math.round(maxOf(0.0, (sold?.grossProfitCents ?: 0.0) * rate / 100.0)),
                 )
             }
+            val entry = entries.firstOrNull { it.investorId == person.id }
             InvestorAccount(
                 investor = Investor(person.id, person.name, person.phone),
-                products = stats.sortedByDescending { it.profitCents },
-                paidCents = payments.firstOrNull { it.investorId == person.id }?.amountCents ?: 0,
+                products = stats.sortedByDescending { it.commissionCents },
+                payoutCents = payments.firstOrNull { it.investorId == person.id }?.amountCents ?: 0,
+                debtCents = entry?.debtCents ?: 0,
+                repaidCents = entry?.repaidCents ?: 0,
             )
         }
     }
@@ -53,6 +66,7 @@ class InvestorRepositoryImpl @Inject constructor(
     override suspend fun delete(id: Long) {
         val old = investors.observeAll().first().firstOrNull { it.id == id } ?: return
         investors.deletePayments(id)
+        investors.deleteEntries(id)
         investors.delete(old)
     }
 
@@ -60,6 +74,16 @@ class InvestorRepositoryImpl @Inject constructor(
         investors.insertPayment(InvestorPaymentEntity(investorId = id, amountCents = amountCents))
     }
 
-    override suspend fun payments(id: Long): List<InvestorPaymentRecord> =
-        investors.paymentsOf(id).map { InvestorPaymentRecord(it.createdAt, it.amountCents) }
+    override suspend fun repay(id: Long, amountCents: Long) {
+        investors.insertEntry(InvestorEntryEntity(investorId = id, amountCents = -amountCents))
+    }
+
+    override suspend fun history(id: Long): List<InvestorHistoryRecord> =
+        (
+            investors.paymentsOf(id).map { InvestorHistoryRecord(it.createdAt, it.amountCents, InvestorHistoryKind.PAYOUT) } +
+                investors.entriesOf(id).map {
+                    if (it.amountCents > 0) InvestorHistoryRecord(it.createdAt, it.amountCents, InvestorHistoryKind.DEBT, it.note)
+                    else InvestorHistoryRecord(it.createdAt, -it.amountCents, InvestorHistoryKind.REPAYMENT)
+                }
+            ).sortedByDescending { it.dateMillis }
 }

@@ -7,34 +7,47 @@ data class Supplier(val id: Long, val name: String, val phone: String? = null, v
 
 data class Investor(val id: Long, val name: String, val phone: String? = null)
 
-/** One product that belongs to an investor, with how much it has earned for them. */
+/** One product owned by an investor, with what the shop earned from it as commission. */
 data class InvestorProductStat(
     val productId: Long,
     val name: String,
     val quantity: Double,
     val unit: String,
     val costCents: Long,
-    val ratePercent: Double,
+    /** The shop's cut of the profit, in percent. */
+    val commissionPercent: Double,
     val soldQuantity: Double,
-    /** The investor's share of the profit this product made. */
-    val profitCents: Long,
+    val revenueCents: Long,
+    val commissionCents: Long,
 ) {
     val stockValueCents: Long get() = Math.round(quantity * costCents)
 }
 
-/** An investor with the money tracked for them: stock they funded, profit share earned and what was paid out. */
+/**
+ * An investor owns the stock they fund; the shop keeps only a commission on the profit and carries no loss.
+ * Two separate ledgers: what the shop owes the investor from sales, and what the investor owes the shop for purchases.
+ */
 data class InvestorAccount(
     val investor: Investor,
     val products: List<InvestorProductStat>,
-    val paidCents: Long,
+    val payoutCents: Long,
+    val debtCents: Long,
+    val repaidCents: Long,
 ) {
     val stockValueCents: Long get() = products.sumOf { it.stockValueCents }
-    val profitCents: Long get() = products.sumOf { it.profitCents }
+    val revenueCents: Long get() = products.sumOf { it.revenueCents }
+    val commissionCents: Long get() = products.sumOf { it.commissionCents }
+    /** Sales money that belongs to the investor: everything sold except the shop's commission. */
+    val dueCents: Long get() = revenueCents - commissionCents
     /** Positive: the shop owes the investor; negative: the investor was paid in advance. */
-    val balanceCents: Long get() = profitCents - paidCents
+    val owedToInvestorCents: Long get() = dueCents - payoutCents
+    /** Positive: the investor owes the shop for purchases it paid; negative: repaid more than owed. */
+    val owesShopCents: Long get() = debtCents - repaidCents
 }
 
-data class InvestorPaymentRecord(val dateMillis: Long, val amountCents: Long)
+enum class InvestorHistoryKind { PAYOUT, DEBT, REPAYMENT }
+
+data class InvestorHistoryRecord(val dateMillis: Long, val amountCents: Long, val kind: InvestorHistoryKind, val note: String? = null)
 
 data class Category(val id: Long, val name: String)
 

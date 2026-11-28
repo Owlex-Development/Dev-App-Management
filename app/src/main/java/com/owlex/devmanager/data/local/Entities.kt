@@ -59,6 +59,20 @@ data class InvestorEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+/**
+ * The investor's purchase account with the shop: a positive amount is a debt (the shop paid a supplier for the
+ * investor's products), a negative amount is a repayment from the investor to the shop.
+ */
+@Entity(tableName = "investor_entries", indices = [Index("investorId")])
+data class InvestorEntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val investorId: Long,
+    val amountCents: Long,
+    /** Product name for a purchase debt. */
+    val note: String? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
 /** Money paid out to an investor from the profit share they earned. */
 @Entity(tableName = "investor_payments", indices = [Index("investorId")])
 data class InvestorPaymentEntity(

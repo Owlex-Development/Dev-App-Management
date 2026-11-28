@@ -129,7 +129,23 @@ class DemoViewModel @Inject constructor(
         val energy = products.add(Product(name = "Energy Drink", costCents = 1200, priceCents = 1900, barcode = "DEMO0010", quantity = 40.0, lowStockAlert = 10.0, investorId = b, investorRatePercent = 30.0))
         products.add(Product(name = "Notebook Pack", costCents = 1500, priceCents = 2500, barcode = "DEMO0011", quantity = 60.0, lowStockAlert = 12.0, investorId = c, investorRatePercent = 40.0))
         sales.sell(listOf(SaleLine(energy, "Energy Drink", 5.0, 1900, 1200)), 9500, 9500, null)
+        // The shop pays suppliers for investor stock first: the cost becomes the investor's debt, later repaid.
+        val suppliersByName = catalog.observeSuppliers().first().associateBy { it.name }
+        val byName = products.observeAll().first().associateBy { it.name }
+        suppliersByName["Beverage Hub"]?.let { bev ->
+            val cola = byName["Cola 1L"]
+            purchases.buy(
+                bev.id,
+                listOfNotNull(cola?.let { PurchaseLine(it.id, it.name, 12.0, 700) }, PurchaseLine(energy, "Energy Drink", 20.0, 1200)),
+                8400 + 24000, 20000,
+            )
+        }
+        suppliersByName["Al Noor Wholesale"]?.let { alpha ->
+            byName["Olive Oil"]?.let { purchases.buy(alpha.id, listOf(PurchaseLine(it.id, it.name, 10.0, 3500)), 35000, 35000) }
+        }
         val accounts = investors.observeAccounts().first()
+        accounts.firstOrNull { it.investor.name == "Partner A" }?.let { investors.repay(it.investor.id, 5000) }
+        investors.repay(b, 10000)
         accounts.firstOrNull { it.investor.name == "Partner A" }?.let { investors.pay(it.investor.id, 1000) }
         investors.pay(b, 500)
     }

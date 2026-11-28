@@ -79,6 +79,22 @@ interface InvestorDao {
     @Query("SELECT investorId, SUM(amountCents) AS amountCents FROM investor_payments GROUP BY investorId")
     fun observePaymentTotals(): Flow<List<InvestorPaymentTotals>>
 
+    @Insert
+    suspend fun insertEntry(entry: InvestorEntryEntity)
+
+    @Query("DELETE FROM investor_entries WHERE investorId = :id")
+    suspend fun deleteEntries(id: Long)
+
+    @Query(
+        "SELECT investorId, SUM(CASE WHEN amountCents > 0 THEN amountCents ELSE 0 END) AS debtCents, " +
+            "SUM(CASE WHEN amountCents < 0 THEN -amountCents ELSE 0 END) AS repaidCents " +
+            "FROM investor_entries GROUP BY investorId",
+    )
+    fun observeEntryTotals(): Flow<List<InvestorEntryTotals>>
+
+    @Query("SELECT * FROM investor_entries WHERE investorId = :id ORDER BY createdAt DESC")
+    suspend fun entriesOf(id: Long): List<InvestorEntryEntity>
+
     @Query("SELECT * FROM investor_payments WHERE investorId = :id ORDER BY createdAt DESC")
     suspend fun paymentsOf(id: Long): List<InvestorPaymentEntity>
 
@@ -92,6 +108,8 @@ interface InvestorDao {
     )
     fun observeProductSales(): Flow<List<InvestorProductSales>>
 }
+
+data class InvestorEntryTotals(val investorId: Long, val debtCents: Long, val repaidCents: Long)
 
 data class InvestorPaymentTotals(val investorId: Long, val amountCents: Long)
 

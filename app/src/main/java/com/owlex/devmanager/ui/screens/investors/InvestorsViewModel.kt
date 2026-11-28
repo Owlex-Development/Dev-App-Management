@@ -57,5 +57,9 @@ class InvestorsViewModel @Inject constructor(private val repo: InvestorRepositor
         if (cents > 0) viewModelScope.launch { repo.pay(id, cents) }
     }
 
-    suspend fun payments(id: Long) = repo.payments(id)
+    fun repay(id: Long, cents: Long) {
+        if (cents > 0) viewModelScope.launch { repo.repay(id, cents) }
+    }
+
+    suspend fun history(id: Long) = repo.history(id)
 }

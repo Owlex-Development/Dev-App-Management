@@ -73,3 +73,21 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_investor_payments_investorId` ON `investor_payments` (`investorId`)")
     }
 }
+
+/**
+ * Investors now own the stock they fund: the shop only keeps a commission. Adds the investor purchase account and
+ * turns the stored rate from "investor share" into "shop commission" (the complement), so existing links keep their money split.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `investor_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`investorId` INTEGER NOT NULL, `amountCents` INTEGER NOT NULL, `note` TEXT, `createdAt` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_investor_entries_investorId` ON `investor_entries` (`investorId`)")
+        db.execSQL(
+            "UPDATE products SET investorRatePercent = 100.0 - investorRatePercent " +
+                "WHERE investorId IS NOT NULL AND investorRatePercent IS NOT NULL",
+        )
+    }
+}

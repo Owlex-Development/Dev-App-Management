@@ -18,8 +18,9 @@ import androidx.room.RoomDatabase
         SupplierPaymentEntity::class,
         BuyerPaymentEntity::class,
         InvestorPaymentEntity::class,
+        InvestorEntryEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -133,3 +133,9 @@
 - Linking: the product form already picks the investor and rate; the page reads those links. Deleting an investor removes their payments and leaves their products without an investor.
 - Data: table `investor_payments` (schema v8 with explicit migration), `InvestorRepository`, `InvestorsViewModel`. Icon trend-up (Linear/Bold) converted from Iconsax.
 - Demo data adds Partner B, Partner C and a partner with no products, links five products to investors, adds two investor products and a sale, and records payouts. Pressing the button on an older demo only adds the investor part.
+
+## Investor ownership model
+- A product linked to an investor is owned by them: the inventory card shows "Owned by <name>" and the profit line shows only the shop's commission. The product form rate is now "Shop commission (% of profit)".
+- Investments tab, two separate ledgers per investor. Sales money: stock value, sold, shop commission, paid out, owed to the investor (or paid in advance). Purchases: bought for the investor (paid by the shop), repaid to the shop, owes the shop. Buttons: "Pay investor" (payout), "Receive repayment", history sheet with payouts, purchase debts and repayments.
+- Buying an investor-owned product in a purchase creates the debt automatically (`PurchaseRepositoryImpl.buy`). Losses never reach the shop: commission is never negative.
+- Demo data adds investor purchases (debts), repayments and payouts.

@@ -146,6 +146,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
                         Reveal(entered, 180 + index.coerceAtMost(8) * 55) {
                             ProductRow(
                                 product,
+                                ownerName = product.investorId?.let { state.investorNames[it] },
                                 onEdit = { formId++; editingId = product.id; showForm = true },
                                 onDelete = { deletingProduct = product },
                             )
@@ -199,7 +200,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
 }
 
 @Composable
-private fun ProductRow(product: Product, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun ProductRow(product: Product, ownerName: String?, onEdit: () -> Unit, onDelete: () -> Unit) {
     val p = AppTheme.palette
     val cs = MaterialTheme.colorScheme
     val qty = formatQuantity(product.quantity)
@@ -225,7 +226,7 @@ private fun ProductRow(product: Product, onEdit: () -> Unit, onDelete: () -> Uni
             .background(cardBg, AppShape.card)
             .border(1.dp, cardBorder, AppShape.card)
             .padding(10.dp)
-            .height(118.dp),
+            .height(if (ownerName != null) 136.dp else 118.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LocalImage(product.imagePath, Modifier.fillMaxHeight().width(120.dp).clip(AppShape.tile))
@@ -256,9 +257,23 @@ private fun ProductRow(product: Product, onEdit: () -> Unit, onDelete: () -> Uni
                     style = MaterialTheme.typography.bodySmall, color = p.muted, maxLines = 1,
                 )
                 Text(
-                    stringResource(R.string.inv_total_profit, formatMoney(product.stockProfitCents)),
+                    stringResource(
+                        R.string.inv_total_profit,
+                        // Owned stock earns the shop only its commission share of the profit.
+                        formatMoney(
+                            if (product.investorId != null) Math.round(product.stockProfitCents * (product.investorRatePercent ?: 0.0) / 100.0)
+                            else product.stockProfitCents,
+                        ),
+                    ),
                     style = MaterialTheme.typography.bodySmall, color = p.muted, maxLines = 1,
                 )
+                // Stock funded by an investor belongs to them; the shop only earns its commission.
+                ownerName?.let {
+                    Text(
+                        stringResource(R.string.inv_owner, it),
+                        style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = cs.primary, maxLines = 1,
+                    )
+                }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
