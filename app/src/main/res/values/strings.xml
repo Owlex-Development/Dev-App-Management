@@ -380,4 +380,10 @@
     <string name="pos_restore">Restore</string>
     <string name="pos_a11y_delete_held">Delete held cart</string>
     <string name="pos_quick_add">Add product by name or barcode</string>
+    <string name="settings_demo">Load demo data</string>
+    <string name="settings_demo_sub">Adds sample products, suppliers and clients to try every screen</string>
+    <string name="settings_demo_loading">Loading…</string>
+    <string name="settings_demo_done">Done: sample data added</string>
+    <string name="settings_demo_already">Demo data is already loaded</string>
+    <string name="pos_held_fab">Held carts</string>
 </resources>

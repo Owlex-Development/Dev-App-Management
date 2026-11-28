@@ -189,3 +189,10 @@
 - [x] POS: hold a cart (Hold button in the cart sheet, "Held (n)" chip restores or deletes; held carts live in memory only)
 - [x] POS: quick add inside the cart sheet (name search, typed or scanned barcode)
 - [x] Clients: PDF statement shared on WhatsApp, and a history sheet with sales, payments and debts (Accounts tab)
+
+## Round: suppliers order, held button, demo data, animation
+- [x] Suppliers tab first on the Suppliers page
+- [x] POS held carts as a floating button instead of a category chip
+- [x] Demo data loader in Settings
+- [x] Shared page entrance animation (`Reveal`) on all main pages
+- [ ] Verify on a device and tune animation delays

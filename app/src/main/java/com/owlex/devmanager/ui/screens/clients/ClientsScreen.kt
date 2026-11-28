@@ -1,5 +1,6 @@
 package com.owlex.devmanager.ui.screens.clients
 
+import com.owlex.devmanager.ui.components.Reveal
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -86,14 +87,19 @@ fun ClientsScreen(query: String, modifier: Modifier = Modifier, vm: ClientsViewM
     var editing by remember { mutableStateOf<Client?>(null) }
     var deleting by remember { mutableStateOf<Client?>(null) }
     val inset = LocalBottomBarInset.current
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
 
     Column(modifier.fillMaxSize()) {
+        Reveal(entered, 0) {
         AppTabs(
             titles = listOf(stringResource(R.string.tab_clients), stringResource(R.string.tab_accounts)),
             selected = tab,
             onSelect = { tab = it },
         )
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        }
+        Reveal(entered, 90, Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.fillMaxSize()) {
             if (!state.hasClients) {
                 EmptyState(
                     icon = R.drawable.ix_linear_profile_2user,
@@ -115,6 +121,7 @@ fun ClientsScreen(query: String, modifier: Modifier = Modifier, vm: ClientsViewM
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = inset + 16.dp),
                 )
             }
+        }
         }
     }
     if (showAdd || editing != null) {

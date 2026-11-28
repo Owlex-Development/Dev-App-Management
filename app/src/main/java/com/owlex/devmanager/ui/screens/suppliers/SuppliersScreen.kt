@@ -1,5 +1,6 @@
 package com.owlex.devmanager.ui.screens.suppliers
 
+import com.owlex.devmanager.ui.components.Reveal
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
@@ -106,7 +107,7 @@ import com.owlex.devmanager.ui.theme.MinTouch
 fun SuppliersScreen(query: String, modifier: Modifier = Modifier, vm: SuppliersViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsState()
     LaunchedEffect(query) { vm.setQuery(query) }
-    // Tab ids: 0 Purchase, 1 Suppliers, 2 Accounts. The user can reorder them with a long press.
+    // Tab ids: 0 Purchase, 1 Suppliers, 2 Accounts; the default order opens on Suppliers. The user can reorder them with a long press.
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
     var order by remember { mutableStateOf(loadTabOrder(prefs.getString(TabOrderKey, null))) }
@@ -118,19 +119,24 @@ fun SuppliersScreen(query: String, modifier: Modifier = Modifier, vm: SuppliersV
     var deleting by remember { mutableStateOf<Supplier?>(null) }
     val inset = LocalBottomBarInset.current
     val sp = AppTheme.spacing
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
 
     Column(modifier.fillMaxSize()) {
         val tabNames = listOf(
             stringResource(R.string.tab_purchase), stringResource(R.string.tab_suppliers),
             stringResource(R.string.tab_accounts),
         )
+        Reveal(entered, 0) {
         AppTabs(
             titles = order.map { tabNames[it] },
             selected = order.indexOf(tab),
             onSelect = { tab = order[it] },
             onLongPress = { movingPos = it },
         )
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        }
+        Reveal(entered, 90, Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.fillMaxSize()) {
             when (tab) {
                 0 -> PurchaseTab(state, vm, inset)
                 1 -> SuppliersTab(
@@ -146,6 +152,7 @@ fun SuppliersScreen(query: String, modifier: Modifier = Modifier, vm: SuppliersV
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = inset + 16.dp),
                 )
             }
+        }
         }
     }
     movingPos?.let { from ->
@@ -194,12 +201,12 @@ fun SuppliersScreen(query: String, modifier: Modifier = Modifier, vm: SuppliersV
     }
 }
 
-private const val TabOrderKey = "suppliers_tab_order"
+private const val TabOrderKey = "suppliers_tab_order_v2"
 
 /** Reads a saved permutation of the tab ids; anything invalid falls back to the default order. */
 private fun loadTabOrder(saved: String?): List<Int> {
     val parsed = saved?.split(",")?.mapNotNull { it.toIntOrNull() }
-    return if (parsed != null && parsed.sorted() == listOf(0, 1, 2)) parsed else listOf(0, 1, 2)
+    return if (parsed != null && parsed.sorted() == listOf(0, 1, 2)) parsed else listOf(1, 0, 2)
 }
 
 @Composable

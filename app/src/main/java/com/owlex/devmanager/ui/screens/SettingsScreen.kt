@@ -1,5 +1,7 @@
 package com.owlex.devmanager.ui.screens
 
+import androidx.compose.runtime.LaunchedEffect
+import com.owlex.devmanager.ui.components.Reveal
 import com.owlex.devmanager.ui.screens.suppliers.CountryCodeKey
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,7 +29,13 @@ import com.owlex.devmanager.update.UpdateState
 import com.owlex.devmanager.update.UpdateViewModel
 
 @Composable
-fun SettingsScreen(updateVm: UpdateViewModel, onOpenDesignSystem: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    updateVm: UpdateViewModel,
+    onOpenDesignSystem: () -> Unit,
+    modifier: Modifier = Modifier,
+    demoVm: DemoViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
+) {
+    val demoState by demoVm.state.collectAsState()
     val sp = AppTheme.spacing
     val state by updateVm.state.collectAsState()
     val status = when (val s = state) {
@@ -45,7 +53,10 @@ fun SettingsScreen(updateVm: UpdateViewModel, onOpenDesignSystem: () -> Unit, mo
     val prefs = remember { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
     var countryCode by remember { mutableStateOf(prefs.getString(CountryCodeKey, "").orEmpty()) }
     val notes by updateVm.notes.collectAsState()
-    Column(modifier.fillMaxSize().padding(sp.md)) {
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
+    Reveal(entered, 0, modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().padding(sp.md)) {
         AppCard(Modifier.fillMaxWidth()) {
             AppListItem(
                 stringResource(R.string.settings_design_system),
@@ -74,7 +85,22 @@ fun SettingsScreen(updateVm: UpdateViewModel, onOpenDesignSystem: () -> Unit, mo
                 leadingIcon = R.drawable.ix_linear_message,
                 onClick = { showCountry = true },
             )
+            AppDivider()
+            AppListItem(
+                stringResource(R.string.settings_demo),
+                subtitle = stringResource(
+                    when (demoState) {
+                        DemoState.IDLE -> R.string.settings_demo_sub
+                        DemoState.LOADING -> R.string.settings_demo_loading
+                        DemoState.DONE -> R.string.settings_demo_done
+                        DemoState.ALREADY -> R.string.settings_demo_already
+                    },
+                ),
+                leadingIcon = R.drawable.ix_linear_receipt_2,
+                onClick = { demoVm.load() },
+            )
         }
+    }
     }
     if (showCountry) {
         var draft by remember { mutableStateOf(countryCode) }

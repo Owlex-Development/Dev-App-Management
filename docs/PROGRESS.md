@@ -121,3 +121,9 @@
 
 ## Hold cart, quick add, client statement
 - Held carts are kept in the POS ViewModel (lost if the app process is killed). Client statement reads sales and buyer_payments through BuyerDao. No schema change, no new library.
+
+## Suppliers order, held carts button, demo data, page animation
+- Suppliers page opens on the Suppliers tab (default order Suppliers, Purchase, Accounts; saved under the new key `suppliers_tab_order_v2`, so older saved orders reset once).
+- POS: the held-carts chip is gone from the category row; a round floating button (with a count badge) sits at the bottom end and opens the held carts sheet. It lifts above the cart bar when the cart is open.
+- Settings has a "Load demo data" item (`DemoViewModel`): categories, suppliers, an investor, 13 products (low stock, out of stock, expired, expiring soon, kilogram/liter, packs, investor profit), purchases with debt, full payment and credit, clients with debt, credit and no activity, and sales. Safe to press twice. No schema change, no new library.
+- `Reveal` moved to `ui/components/Motion.kt` and is used by Inventory, Suppliers, Clients, Notifications and Settings, same fade and slide-up entrance as the POS page (inventory cards are staggered).

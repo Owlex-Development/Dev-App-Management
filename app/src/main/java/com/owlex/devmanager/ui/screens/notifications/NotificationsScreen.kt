@@ -1,5 +1,9 @@
 package com.owlex.devmanager.ui.screens.notifications
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import com.owlex.devmanager.ui.components.Reveal
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
@@ -43,13 +47,17 @@ fun NotificationsScreen(
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val items = all.filter { (it.kind in ImportantKinds) == (tab == 0) }
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
     Column(modifier.fillMaxSize()) {
+        Reveal(entered, 0) {
         AppTabs(
             titles = listOf(stringResource(R.string.notif_tab_important), stringResource(R.string.notif_tab_alerts)),
             selected = tab,
             onSelect = { tab = it },
         )
-        NotificationList(items, onOpen, Modifier.weight(1f))
+        }
+        Reveal(entered, 90, Modifier.weight(1f).fillMaxWidth()) { NotificationList(items, onOpen, Modifier) }
     }
 }
 

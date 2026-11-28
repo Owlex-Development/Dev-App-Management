@@ -1,5 +1,7 @@
 package com.owlex.devmanager.ui.screens.inventory
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.owlex.devmanager.ui.components.Reveal
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,7 +80,10 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
     var showFilters by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Category?>(null) }
     val sp = AppTheme.spacing
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
     Column(modifier.fillMaxSize()) {
+        Reveal(entered, 0) {
         CategoryStrip(
             categories = state.categories,
             selectedId = state.selectedCategoryId,
@@ -92,6 +97,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
             onFilterClick = { showFilters = true },
             modifier = Modifier.padding(vertical = sp.sm),
         )
+        }
         if (showFilters) {
             AppDialog(
                 title = stringResource(R.string.filter_title),
@@ -119,7 +125,8 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
                 }
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Reveal(entered, 90, Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.fillMaxSize()) {
             when {
                 !state.loaded -> Unit
                 state.products.isEmpty() -> EmptyState(
@@ -135,12 +142,14 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
                     ),
                     verticalArrangement = Arrangement.spacedBy(sp.sm),
                 ) {
-                    items(state.products, key = { it.id }) { product ->
-                        ProductRow(
-                            product,
-                            onEdit = { formId++; editingId = product.id; showForm = true },
-                            onDelete = { deletingProduct = product },
-                        )
+                    itemsIndexed(state.products, key = { _, p -> p.id }) { index, product ->
+                        Reveal(entered, 180 + index.coerceAtMost(8) * 55) {
+                            ProductRow(
+                                product,
+                                onEdit = { formId++; editingId = product.id; showForm = true },
+                                onDelete = { deletingProduct = product },
+                            )
+                        }
                     }
                 }
             }
@@ -149,6 +158,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
                 description = stringResource(R.string.a11y_add_product),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = inset + 16.dp),
             )
+        }
         }
     }
     deletingProduct?.let { product ->

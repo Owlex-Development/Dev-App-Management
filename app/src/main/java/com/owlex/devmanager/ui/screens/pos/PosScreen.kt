@@ -103,6 +103,7 @@ import com.owlex.devmanager.ui.theme.AppShape
 import com.owlex.devmanager.ui.theme.AppTheme
 import com.owlex.devmanager.ui.components.EmptyState
 import com.owlex.devmanager.ui.components.LocalBottomBarInset
+import com.owlex.devmanager.ui.components.Reveal
 import com.owlex.devmanager.ui.components.LocalImage
 import com.owlex.devmanager.ui.components.marquee
 import com.owlex.devmanager.ui.components.pressScale
@@ -114,13 +115,6 @@ import com.owlex.devmanager.ui.portraitScanOptions
 import com.owlex.devmanager.ui.screens.inventory.unitShortRes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-/** Fades and slides its content in once [visible], after [delayMs]; used to stagger the screen entrance. */
-@Composable
-private fun Reveal(visible: Boolean, delayMs: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val f by animateFloatAsState(if (visible) 1f else 0f, tween(520, delayMillis = delayMs), label = "reveal")
-    Box(modifier.graphicsLayer { alpha = f; translationY = (1f - f) * 36.dp.toPx() }) { content() }
-}
 
 /**
  * Point of sale. The page opens black and eases to dark ([background] is animated by the shell). Products are
@@ -159,11 +153,6 @@ fun PosScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (state.heldCarts.isNotEmpty()) {
-                        item(key = "held") {
-                            Chip(stringResource(R.string.pos_held_chip, state.heldCarts.size), false, onClick = { showHeld = true }, onLongClick = {})
-                        }
-                    }
                     item(key = "all") { Chip(stringResource(R.string.cat_all), state.selectedCategoryId == null, onClick = { vm.selectCategory(null) }, onLongClick = {}) }
                     items(state.categories, key = { it.id }) { c ->
                         Chip(c.name, state.selectedCategoryId == c.id, onClick = { vm.selectCategory(c.id) }, onLongClick = {})
@@ -197,6 +186,15 @@ fun PosScreen(
                 }
             }
         }
+        // Held carts: a floating button like the add-product one, with the number of carts waiting.
+        AnimatedVisibility(
+            visible = state.heldCarts.isNotEmpty(),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = sp.md, bottom = inset + if (cartOpen) 88.dp else sp.md),
+            enter = scaleIn(spring(Spring.DampingRatioMediumBouncy)) + fadeIn(),
+            exit = fadeOut(),
+        ) {
+            HeldFab(state.heldCarts.size, onClick = { showHeld = true })
+        }
         // Same black cart bar as the purchase cart; tapping it opens the cart sheet.
         if (cartOpen) {
             CartBar(
@@ -221,6 +219,28 @@ fun PosScreen(
     }
     weighing?.let { product ->
         WeighDialog(product, onDismiss = { weighing = null }, onConfirm = { cents -> vm.addByPrice(product, cents); weighing = null })
+    }
+}
+
+/** Round floating button that opens the held carts; the badge shows how many are waiting. */
+@Composable
+private fun HeldFab(count: Int, onClick: () -> Unit) {
+    val p = AppTheme.palette
+    val source = remember { MutableInteractionSource() }
+    Box {
+        Box(
+            Modifier.pressScale(source, 0.92f).size(56.dp).background(p.ink, CircleShape).clip(CircleShape)
+                .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ix_linear_task_square), stringResource(R.string.pos_held_fab), tint = p.onInk, modifier = Modifier.size(24.dp))
+        }
+        Box(
+            Modifier.align(Alignment.TopEnd).size(22.dp).background(MaterialTheme.colorScheme.error, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(count.toString(), color = MaterialTheme.colorScheme.onError, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
