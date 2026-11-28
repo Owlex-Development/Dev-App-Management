@@ -1,0 +1,123 @@
+# Progress
+
+## Status: empty home shell + design system inside Settings
+> No local build (no Android SDK here) — validation is through CI only.
+
+## Done
+- **Shell:** `MainActivity` -> `DevManagerTheme` -> `AppRoot`; all pages are empty except Settings
+  and the design system page
+- **Bottom bar:** flat floating capsule on the palette `panel` color with a 1dp border; the
+  selected tab grows into a dark (`ink`) pill with its label (animated). Tabs: Dashboard, Inventory, Suppliers, POS, Reports
+- **Side drawer:** opens with a horizontal swipe, square corners, no shadow; same light panel color, selected row filled with `ink`; rows: Buyers, Settings
+- **Settings:** opens the design system page (palette picker inside) and a manual update check
+- **Fog:** scrolling content fades out under the bottom bar (`fadingEdges` + `LocalBottomBarInset`)
+- **Animations:** drawer follows the finger, page transitions (fade between tabs, slide for sub pages),
+  pill expansion, press scale, bar slide in/out
+- No shadows anywhere (elevations are 0)
+- Design system page: captions `N.M ComponentName` on every element
+- **Customizable bar:** long-press a bar icon -> sheet listing the drawer pages; picking one swaps it in and
+  the replaced page moves to the drawer. All 7 root pages (5 tabs + Buyers + Settings) can live in either place;
+  the layout is persisted in SharedPreferences (`bar_pages`). Bar and drawer use `colorScheme.surface`, the
+  same color as the Settings card
+- **Local database (Room, `owlex-store.db`):** suppliers, buyers, products (barcode unique, stock, supplier),
+  sales + sale lines; DAOs with search, low stock, sale totals (revenue/profit) and a transactional `recordSale`.
+  No screens use it yet
+- **Welcome animation:** on launch the four white pieces of the app icon (bow-tie wings, knot, tie) fly in from
+  different sides and meet in the center, then a ring pulses and the name fades in (about 2.4s, tap to skip);
+  Compose-drawn from the launcher icon paths, dark launch theme + Android 12 splash made empty so it is seamless
+- **System bars:** the phone status bar and the system navigation bar (back / home / recents) are white
+  (palette `pill`); the app bottom bar keeps the palette `surface` color
+- **Fog instead of shadow:** opening the drawer or a sheet blurs the page behind it strongly (30dp, Android 12+) and adds a
+  dense light fog; no black dimming
+- **Search:** a search icon on the Inventory top bar opens a search field (name or barcode) with a camera scan
+  icon; searching looks through all categories. **Delete product** (trash button, confirmation, image file
+  removed). Expired cards use the error container colors; cards also show total profit of the whole stock.
+  The barcode scanner opens in landscape
+- **Categories:** a filter strip above the product list (All + user categories). Long-press any chip to enter
+  edit mode: each category shows a delete button and an add button appears (check button or picking a chip
+  leaves it). Deleting asks for confirmation and keeps the products. The product sheet has a Category dropdown
+- **Product cards:** expiry date is muted normally, orange within 30 days, red once expired (with an Expired
+  chip); cost price and total stock cost (quantity x cost) are shown; the sheet stops below the top of the screen
+- **Welcome animation fix:** the icon was drawn off-center (transform order); now centered
+- **Inventory page:** product cards like the reference: wide rounded photo on the left, name + stock chip
+  (green In stock / amber Low stock / red Expired) on top, expiry or barcode line, big price in the accent color
+  and a round accent pencil button that opens the same bottom sheet in edit mode; corner + button adds. Add product is a bottom sheet grouped by type (Product, Pricing, Stock, Supply and
+  investment) with a wide Facebook-style cover photo: photo from the phone, name, cost, selling price, automatic profit (amount and % of cost),
+  optional expiry date, barcode with a camera scan icon (zxing), supplier dropdown (with inline "new supplier"),
+  investor dropdown (locked until an investor exists) and investor profit rate (locked until an investor is
+  chosen), sold-by unit (unit / kilogram / liter), quantity and a low-stock alert threshold
+- **Charts:** value-driven intensity: bars get darker as the value grows; the line chart fills fade from a dark
+  tone at the line to transparent with thin column guides (palette colors)
+- **Updates:** in-app update dialog (release notes included)
+- Flat design system: 6 palettes, ~35 components, Canvas charts, fading edges, RTL support, 44dp min touch
+- Comic Neue (OFL) font and Iconsax icons converted by script
+
+## In progress
+- -
+
+## Next
+- Re-record Paparazzi snapshots, then start building real screens from the design system
+- Replace the signing key with a secret (see technical debt)
+
+## Suppliers, settings, pack size
+- Scanner opens in portrait everywhere; inventory first card sits lower.
+- Settings is a sub-page (back arrow to Dashboard, no bottom bar); still reachable from the drawer.
+- Suppliers page with Purchase / Suppliers tabs; dial button opens the phone app.
+- Product pack size (DB v4) with automatic pack cost and price.
+
+## Purchases and accounts
+- Purchase tab: product info with green pack profit, black cart bar, cart sheet, buy adds stock.
+- Accounts tab: per-supplier purchases, paid, sales and debt (red badge), pay-debt dialog (DB v5).
+- Supplier phone can be picked from contacts; add-supplier removed from the product form.
+
+## Cart, search, colors
+- Cart shows previous debt; clear-cart; quantity between +/-; supplier search; Settings back goes to origin page.
+- Design system page edits base colors; dark mode content color fixed.
+
+## Bar color, filters, statement
+- Bottom bar color, mandatory updates, inventory filters, tab reorder, print statement, version row.
+
+## Filter popup and invoice items
+- Filters moved into a popup; purchases store their lines (DB v6); cart sheet layout; supplier pickers show product counts.
+
+## Balance with suppliers
+- Overpaying creates a credit (supplier owes the shop); cart always shows balances; drawer swipe disabled on sub-pages.
+
+## Supplier tools
+- Reorder low stock, edit/delete supplier, history sheet, PDF statement shared through WhatsApp, WhatsApp chat button.
+
+## Drawer and notifications
+- New card-slide drawer with staggered entries, in-app notifications page, tap-to-expand supplier actions, styled PDF statement.
+
+## Notes
+- Signing uses a fixed `debug.keystore` in the repository (required to install an update over the old
+  build). **Technical debt**: move it to GitHub Secrets before real publishing.
+- Android does not allow silent updates: the system installer appears and the user taps install.
+- No Gradle wrapper; CI uses gradle 8.9.
+- Room `exportSchema = false` for now; a schema export can be added when migrations matter.
+
+## Drawer fix, notification tabs, system notifications
+- Drawer shows non-pinned pages only; page card uses offscreen compositing; blur applied only when needed.
+- Notifications page has Important (expired, out of stock, debt) and Alerts (low stock, expiring) tabs; tapping opens the item with its name in the page search.
+- `SystemNotifier` posts a status bar notification for a new release; no new library (androidx.core already used).
+
+## Clients page
+- Room DB v7: `buyer_payments` (signed amounts: positive = client paid, negative = debt added by hand), cascade on client delete.
+- Client balance = sales total + added debts - sale payments - received payments. No new library.
+- Root background now blends from the page color to the drawer color while the drawer opens.
+
+## Open issues: none
+
+## POS page
+- Always-dark page (PosColors); the shell animates black to dark and tints the status and navigation strips.
+- `SaleRepository.sell` uses `SaleDao.recordSale` (stock decreases in one transaction); discount is folded into the sale total. No new library, no schema change.
+
+## POS fix
+- Cart progress is bounded to 0..1 (Animatable bounds) so the spring overshoot cannot produce a negative corner radius, which closed the app.
+- POS uses theme colors; the cart handle is the black bar like the Suppliers cart bar.
+
+## POS cart
+- Reuses the Suppliers CartBar and the same AppBottomSheet layout; no custom animated page anymore.
+
+## Hold cart, quick add, client statement
+- Held carts are kept in the POS ViewModel (lost if the app process is killed). Client statement reads sales and buyer_payments through BuyerDao. No schema change, no new library.

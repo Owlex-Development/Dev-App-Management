@@ -1,0 +1,51 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build release APK
+        run: |
+          set -o pipefail
+          gradle assembleRelease -PversionCode=${{ github.run_number }} 2>&1 | tee build.log
+      - name: Report build errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          t = open('build.log', encoding='utf-8', errors='replace').read()
+          keys = ('e: ', 'error:', 'What went wrong', 'Execution failed')
+          lines = [l for l in t.splitlines() if l.startswith(keys) or any(k in l for k in keys[1:])]
+          msg = '%0A'.join(l.replace('%', '%25').replace('\r', '')[:300] for l in lines[:40])
+          print('::error title=Build errors::' + msg)
+          PY
+      - name: Rename APK
+        run: mv app/build/outputs/apk/release/app-release.apk DevManager.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: v${{ github.run_number }}
+          files: DevManager.apk
+          generate_release_notes: true

@@ -1,0 +1,116 @@
+package com.owlex.devmanager.ui.screens
+
+import com.owlex.devmanager.ui.screens.suppliers.CountryCodeKey
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import com.owlex.devmanager.ui.components.AppDialog
+import com.owlex.devmanager.BuildConfig
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.owlex.devmanager.R
+import com.owlex.devmanager.ui.components.AppCard
+import com.owlex.devmanager.ui.components.AppDivider
+import com.owlex.devmanager.ui.components.AppListItem
+import com.owlex.devmanager.ui.theme.AppTheme
+import com.owlex.devmanager.update.UpdateState
+import com.owlex.devmanager.update.UpdateViewModel
+
+@Composable
+fun SettingsScreen(updateVm: UpdateViewModel, onOpenDesignSystem: () -> Unit, modifier: Modifier = Modifier) {
+    val sp = AppTheme.spacing
+    val state by updateVm.state.collectAsState()
+    val status = when (val s = state) {
+        UpdateState.Idle -> stringResource(R.string.update_check_sub)
+        UpdateState.Checking -> stringResource(R.string.update_checking)
+        UpdateState.UpToDate -> stringResource(R.string.update_uptodate)
+        is UpdateState.Available -> stringResource(R.string.update_available_msg, s.info.versionName)
+        is UpdateState.Downloading -> stringResource(R.string.update_downloading)
+        is UpdateState.Ready -> stringResource(R.string.update_ready)
+        is UpdateState.Error -> stringResource(R.string.update_error, s.message)
+    }
+    var showNotes by rememberSaveable { mutableStateOf(false) }
+    var showCountry by rememberSaveable { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var countryCode by remember { mutableStateOf(prefs.getString(CountryCodeKey, "").orEmpty()) }
+    val notes by updateVm.notes.collectAsState()
+    Column(modifier.fillMaxSize().padding(sp.md)) {
+        AppCard(Modifier.fillMaxWidth()) {
+            AppListItem(
+                stringResource(R.string.settings_design_system),
+                subtitle = stringResource(R.string.settings_design_system_sub),
+                leadingIcon = R.drawable.ix_linear_color_swatch,
+                onClick = onOpenDesignSystem,
+            )
+            AppDivider()
+            AppListItem(
+                stringResource(R.string.update_check),
+                subtitle = status,
+                leadingIcon = R.drawable.ix_linear_arrow_up,
+                onClick = { updateVm.check() },
+            )
+            AppDivider()
+            AppListItem(
+                stringResource(R.string.settings_version),
+                subtitle = BuildConfig.VERSION_NAME,
+                leadingIcon = R.drawable.ix_linear_receipt_text,
+                onClick = { showNotes = true; updateVm.loadNotes() },
+            )
+            AppDivider()
+            AppListItem(
+                stringResource(R.string.settings_country_code),
+                subtitle = countryCode.ifEmpty { stringResource(R.string.settings_country_code_sub) },
+                leadingIcon = R.drawable.ix_linear_message,
+                onClick = { showCountry = true },
+            )
+        }
+    }
+    if (showCountry) {
+        var draft by remember { mutableStateOf(countryCode) }
+        AppDialog(
+            title = stringResource(R.string.settings_country_code),
+            onDismissRequest = { showCountry = false },
+            confirmText = stringResource(R.string.common_ok),
+            onConfirm = {
+                countryCode = draft.filter { it.isDigit() }
+                prefs.edit().putString(CountryCodeKey, countryCode).apply()
+                showCountry = false
+            },
+            dismissText = stringResource(R.string.common_cancel),
+        ) {
+            com.owlex.devmanager.ui.components.AppField(
+                draft, { draft = it }, stringResource(R.string.settings_country_code_field),
+                supportingText = stringResource(R.string.settings_country_code_hint),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            )
+        }
+    }
+    if (showNotes) {
+        AppDialog(
+            title = stringResource(R.string.update_whats_new),
+            onDismissRequest = { showNotes = false },
+            confirmText = stringResource(R.string.common_ok),
+            onConfirm = { showNotes = false },
+        ) {
+            Text(
+                when {
+                    notes == null -> stringResource(R.string.notes_loading)
+                    notes.isNullOrBlank() -> stringResource(R.string.notes_none)
+                    else -> notes.orEmpty().trim()
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
