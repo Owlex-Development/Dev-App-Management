@@ -26,6 +26,14 @@ object LocaleHelper {
         return base.createConfigurationContext(config)
     }
 
+    /** English resources whatever the app language: printed and shared statements always stay in English. */
+    fun english(context: Context): Context {
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(Locale.ENGLISH)
+        config.setLayoutDirection(Locale.ENGLISH)
+        return context.createConfigurationContext(config)
+    }
+
     /** Saves the language and restarts the screen so every string and the layout direction follow it. */
     fun apply(context: Context, lang: String) {
         context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putString(Key, lang).apply()

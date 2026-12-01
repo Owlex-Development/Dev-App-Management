@@ -22,7 +22,7 @@ object StatementPrinter {
         val web = WebView(context)
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String?) {
-                val name = context.getString(R.string.stmt_title) + " - " + account.supplier.name
+                val name = com.owlex.devmanager.LocaleHelper.english(context).getString(R.string.stmt_title) + " - " + account.supplier.name
                 val manager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
                 manager.print(name, view.createPrintDocumentAdapter(name), PrintAttributes.Builder().build())
                 page = null
@@ -35,7 +35,7 @@ object StatementPrinter {
     private fun escape(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     private fun buildHtml(context: Context, account: SupplierAccount, statement: SupplierStatement): String {
-        fun s(id: Int) = context.getString(id)
+        fun s(id: Int) = com.owlex.devmanager.LocaleHelper.english(context).getString(id)
         val purchases = statement.purchases.joinToString("") { p ->
             val lines = p.items.joinToString("") {
                 "<div>${escape(it.name)} × ${formatQuantity(it.quantity)} @ ${formatMoney(it.unitCostCents)}</div>"
@@ -47,7 +47,7 @@ object StatementPrinter {
             "<tr><td>${formatDate(it.dateMillis)}</td><td>${formatMoney(it.amountCents)}</td></tr>"
         }.ifEmpty { "<tr><td colspan='2'>${s(R.string.stmt_none)}</td></tr>" }
         return """
-            <html dir="${if (context.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) "rtl" else "ltr"}"><head><meta charset="utf-8"><style>
+            <html dir="ltr"><head><meta charset="utf-8"><style>
             body{font-family:sans-serif;color:#111;padding:16px}
             h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:20px 0 6px}
             table{width:100%;border-collapse:collapse} td,th{border-bottom:1px solid #ccc;padding:6px;text-align:start;font-size:14px}

@@ -57,7 +57,7 @@ object ClientStatementPdf {
     }
 
     fun create(context: Context, account: ClientAccount, statement: ClientStatement): File {
-        fun s(id: Int) = context.getString(id)
+        fun s(id: Int) = com.owlex.devmanager.LocaleHelper.english(context).getString(id)
         val doc = PdfDocument()
         val sheet = Sheet(doc)
         val title = paint(22f, bold = true)
