@@ -138,6 +138,7 @@ private enum class Page(
     Settings(R.string.page_settings, R.drawable.ix_linear_setting_2, R.drawable.ix_bold_setting_2, isRoot = false),
     Notifications(R.string.page_notifications, R.drawable.ix_linear_notification, R.drawable.ix_bold_notification, isRoot = false),
     DesignSystem(R.string.page_gallery, R.drawable.ix_linear_color_swatch, isRoot = false),
+    InvestorDetail(R.string.page_investor_detail, R.drawable.ix_linear_trend_up, R.drawable.ix_bold_trend_up, isRoot = false),
 }
 
 private val Roots = Page.entries.filter { it.isRoot }
@@ -147,7 +148,11 @@ private val Page.searchable: Boolean get() = this == Page.Inventory || this == P
 
 /** Where the back arrow leads from a page that is not a root. */
 private fun parentOf(page: Page, origin: Page): Page =
-    if (page == Page.DesignSystem) Page.Settings else origin
+    when (page) {
+        Page.DesignSystem -> Page.Settings
+        Page.InvestorDetail -> Page.Investors
+        else -> origin
+    }
 private val DefaultBar = listOf(Page.Dashboard, Page.Inventory, Page.Suppliers, Page.Pos, Page.Reports)
 private const val BarKey = "bar_pages"
 
@@ -180,6 +185,8 @@ fun AppRoot(
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     // The root page a sub-page (Settings, Notifications) was opened from, so the back arrow returns there.
     var originPage by rememberSaveable { mutableStateOf(Page.Dashboard) }
+    var investorId by rememberSaveable { mutableStateOf(0L) }
+    var investorsTab by rememberSaveable { mutableStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     val backdrop = remember { BackdropState() }
     var swapSlot by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -314,7 +321,11 @@ fun AppRoot(
                         Page.Inventory -> InventoryScreen(query = query)
                         Page.Suppliers -> SuppliersScreen(query = query)
                         Page.Buyers -> ClientsScreen(query = query)
-                        Page.Investors -> com.owlex.devmanager.ui.screens.investors.InvestorsScreen(query = query)
+                        Page.Investors -> com.owlex.devmanager.ui.screens.investors.InvestorsScreen(
+                            query = query, tab = investorsTab, onTab = { investorsTab = it },
+                            onOpenDetail = { investorId = it; go(Page.InvestorDetail) },
+                        )
+                        Page.InvestorDetail -> com.owlex.devmanager.ui.screens.investors.InvestorDetailScreen(investorId)
                         Page.Pos -> PosScreen()
                         Page.Notifications -> NotificationsScreen(notifications, onOpen = { n ->
                             // Jump straight to the item in its own page, with its name in the search field.
@@ -545,7 +556,7 @@ private fun DrawerContent(
             Staggered(progress, index + 1) {
                 DrawerItem(
                     item,
-                    selected = current == item || (item == Page.Settings && current == Page.DesignSystem),
+                    selected = current == item || (item == Page.Settings && current == Page.DesignSystem) || (item == Page.Investors && current == Page.InvestorDetail),
                     onClick = { onSelect(item) },
                 )
             }

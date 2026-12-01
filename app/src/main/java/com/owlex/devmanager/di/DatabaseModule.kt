@@ -44,4 +44,5 @@ object DatabaseModule {
     @Provides fun provideProductDao(db: AppDatabase): ProductDao = db.productDao()
     @Provides fun provideSaleDao(db: AppDatabase): SaleDao = db.saleDao()
     @Provides fun providePurchaseDao(db: AppDatabase): PurchaseDao = db.purchaseDao()
+    @Provides fun provideDemoDao(db: AppDatabase): com.owlex.devmanager.data.local.DemoDao = db.demoDao()
 }

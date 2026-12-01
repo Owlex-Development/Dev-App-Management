@@ -139,3 +139,8 @@
 - Investments tab, two separate ledgers per investor. Sales money: stock value, sold, shop commission, paid out, owed to the investor (or paid in advance). Purchases: bought for the investor (paid by the shop), repaid to the shop, owes the shop. Buttons: "Pay investor" (payout), "Receive repayment", history sheet with payouts, purchase debts and repayments.
 - Buying an investor-owned product in a purchase creates the debt automatically (`PurchaseRepositoryImpl.buy`). Losses never reach the shop: commission is never negative.
 - Demo data adds investor purchases (debts), repayments and payouts.
+
+## Investor detail page, Settings sections, demo delete
+- The Investments tab is now a list of investor cards (balance chips: due to investor, owes the shop, or settled). Tapping one opens the new page `InvestorDetail` (back goes to Investors, the tab is remembered) with four tabs: Summary (identity with WhatsApp/call, the two balances, overview, Pay and Receive repayment), Products (one card per owned product: stock, rate, sold, sales, commission), Sales money (sold, commission, due, paid, balance, payouts list) and Purchases (bought, repaid, owes the shop, debts and repayments list).
+- Settings is split into titled sections: General (country code), Appearance (design system), Updates (check, version), Sample data (load and delete).
+- "Delete demo data" (with a confirmation) removes only the sample items, found by their sample names, together with their sales, purchases and payments (`DemoDao`, no schema change). Anything the user created under other names stays.

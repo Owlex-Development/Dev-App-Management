@@ -21,6 +21,8 @@ import kotlinx.coroutines.launch
 
 enum class DemoState { IDLE, LOADING, DONE, ALREADY }
 
+enum class DemoClearState { IDLE, CLEARING, CLEARED }
+
 /**
  * Fills the app with sample data of every kind (stock states, units, packs, investors, debts and credits)
  * so each screen can be tried. Safe to press twice: it stops when the first demo barcode already exists.
@@ -33,9 +35,24 @@ class DemoViewModel @Inject constructor(
     private val clients: ClientRepository,
     private val sales: SaleRepository,
     private val investors: InvestorRepository,
+    private val demo: com.owlex.devmanager.data.local.DemoDao,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DemoState.IDLE)
     val state: StateFlow<DemoState> = _state
+
+    private val _clearState = MutableStateFlow(DemoClearState.IDLE)
+    val clearState: StateFlow<DemoClearState> = _clearState
+
+    /** Deletes only the items the sample data created, found by their sample names. */
+    fun clear() {
+        if (_clearState.value == DemoClearState.CLEARING) return
+        _clearState.value = DemoClearState.CLEARING
+        viewModelScope.launch {
+            demo.clear(DemoNames.products, DemoNames.suppliers, DemoNames.clients, DemoNames.categories, DemoNames.investors)
+            _state.value = DemoState.IDLE
+            _clearState.value = DemoClearState.CLEARED
+        }
+    }
 
     fun load() {
         if (_state.value == DemoState.LOADING) return
@@ -43,6 +60,7 @@ class DemoViewModel @Inject constructor(
         viewModelScope.launch {
             val loaded = products.barcodeExists("DEMO0001")
             val investorsLoaded = investors.observeAccounts().first().any { it.investor.name == "Partner B" }
+            _clearState.value = DemoClearState.IDLE
             _state.value = when {
                 !loaded -> { seed(); seedInvestors(); DemoState.DONE }
                 // Demo data from an older version: only the investor part is missing.
@@ -149,4 +167,17 @@ class DemoViewModel @Inject constructor(
         accounts.firstOrNull { it.investor.name == "Partner A" }?.let { investors.pay(it.investor.id, 1000) }
         investors.pay(b, 500)
     }
+}
+
+/** Names the sample data uses; the loader creates them and the cleaner finds them again. */
+private object DemoNames {
+    val products = listOf(
+        "Cola 1L", "Mineral Water 1.5L", "Orange Juice", "Potato Chips", "Chocolate Biscuits", "Fresh Milk 1L",
+        "Yogurt Cup", "White Cheese", "Tomatoes", "Olive Oil", "Dish Soap", "Bleach 2L",
+        "Loose Candy (no barcode, no category)", "Energy Drink", "Notebook Pack",
+    )
+    val suppliers = listOf("Al Noor Wholesale", "Fresh Farms", "CleanCo Supplies", "Beverage Hub", "Empty Supplier (no products)")
+    val clients = listOf("Sara Benali", "Youssef Amrani", "Layla Haddad", "New Client (no activity)")
+    val categories = listOf("Drinks", "Snacks", "Dairy", "Produce", "Cleaning")
+    val investors = listOf("Partner A", "Partner B", "Partner C", "Partner D (no products)")
 }

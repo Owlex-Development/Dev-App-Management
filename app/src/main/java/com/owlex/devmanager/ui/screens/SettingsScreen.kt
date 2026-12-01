@@ -1,5 +1,10 @@
 package com.owlex.devmanager.ui.screens
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import com.owlex.devmanager.ui.components.Reveal
 import com.owlex.devmanager.ui.screens.suppliers.CountryCodeKey
@@ -7,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import com.owlex.devmanager.ui.components.AppDialog
 import com.owlex.devmanager.BuildConfig
@@ -36,6 +40,8 @@ fun SettingsScreen(
     demoVm: DemoViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
 ) {
     val demoState by demoVm.state.collectAsState()
+    val clearState by demoVm.clearState.collectAsState()
+    var showDeleteDemo by rememberSaveable { mutableStateOf(false) }
     val sp = AppTheme.spacing
     val state by updateVm.state.collectAsState()
     val status = when (val s = state) {
@@ -56,15 +62,27 @@ fun SettingsScreen(
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
     Reveal(entered, 0, modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().padding(sp.md)) {
-        AppCard(Modifier.fillMaxWidth()) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(sp.md),
+        verticalArrangement = Arrangement.spacedBy(sp.md),
+    ) {
+        SettingsSection(stringResource(R.string.settings_section_general)) {
+            AppListItem(
+                stringResource(R.string.settings_country_code),
+                subtitle = countryCode.ifEmpty { stringResource(R.string.settings_country_code_sub) },
+                leadingIcon = R.drawable.ix_linear_message,
+                onClick = { showCountry = true },
+            )
+        }
+        SettingsSection(stringResource(R.string.settings_section_appearance)) {
             AppListItem(
                 stringResource(R.string.settings_design_system),
                 subtitle = stringResource(R.string.settings_design_system_sub),
                 leadingIcon = R.drawable.ix_linear_color_swatch,
                 onClick = onOpenDesignSystem,
             )
-            AppDivider()
+        }
+        SettingsSection(stringResource(R.string.settings_section_updates)) {
             AppListItem(
                 stringResource(R.string.update_check),
                 subtitle = status,
@@ -78,14 +96,8 @@ fun SettingsScreen(
                 leadingIcon = R.drawable.ix_linear_receipt_text,
                 onClick = { showNotes = true; updateVm.loadNotes() },
             )
-            AppDivider()
-            AppListItem(
-                stringResource(R.string.settings_country_code),
-                subtitle = countryCode.ifEmpty { stringResource(R.string.settings_country_code_sub) },
-                leadingIcon = R.drawable.ix_linear_message,
-                onClick = { showCountry = true },
-            )
-            AppDivider()
+        }
+        SettingsSection(stringResource(R.string.settings_section_data)) {
             AppListItem(
                 stringResource(R.string.settings_demo),
                 subtitle = stringResource(
@@ -99,8 +111,30 @@ fun SettingsScreen(
                 leadingIcon = R.drawable.ix_linear_receipt_2,
                 onClick = { demoVm.load() },
             )
+            AppDivider()
+            AppListItem(
+                stringResource(R.string.settings_demo_delete),
+                subtitle = stringResource(
+                    when (clearState) {
+                        DemoClearState.IDLE -> R.string.settings_demo_delete_sub
+                        DemoClearState.CLEARING -> R.string.settings_demo_deleting
+                        DemoClearState.CLEARED -> R.string.settings_demo_deleted
+                    },
+                ),
+                leadingIcon = R.drawable.ix_linear_trash,
+                onClick = { showDeleteDemo = true },
+            )
         }
     }
+    }
+    if (showDeleteDemo) {
+        AppDialog(
+            title = stringResource(R.string.settings_demo_delete_title),
+            onDismissRequest = { showDeleteDemo = false },
+            confirmText = stringResource(R.string.sup_delete),
+            onConfirm = { demoVm.clear(); showDeleteDemo = false },
+            dismissText = stringResource(R.string.common_cancel),
+        ) { Text(stringResource(R.string.settings_demo_delete_message)) }
     }
     if (showCountry) {
         var draft by remember { mutableStateOf(countryCode) }
@@ -138,5 +172,18 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+    }
+}
+
+/** A titled group of settings rows inside one card. */
+@Composable
+private fun SettingsSection(title: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    androidx.compose.foundation.layout.Column {
+        androidx.compose.material3.Text(
+            title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = AppTheme.palette.muted,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+        )
+        AppCard(Modifier.fillMaxWidth(), content = content)
     }
 }

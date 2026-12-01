@@ -209,3 +209,9 @@
 - [x] "Owned by" label in inventory
 - [x] Purchase of investor stock becomes investor debt; repayment and payout ledgers
 - [ ] Verify on a device; decide how to record stock losses (expired or damaged) against the investor
+
+## Round: investor detail page, settings sections
+- [x] Investor detail page with tabs (Summary, Products, Sales money, Purchases)
+- [x] Settings in titled sections
+- [x] Delete demo data
+- [ ] Verify on a device
