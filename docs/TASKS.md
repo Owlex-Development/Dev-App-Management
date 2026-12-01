@@ -224,4 +224,4 @@
 
 ## Round: Arabic
 - [x] Arabic strings, language switch, right-to-left fixes
-- [ ] Review the Arabic wording on a device; choose an Arabic font
+- [ ] Review the Arabic wording on a device

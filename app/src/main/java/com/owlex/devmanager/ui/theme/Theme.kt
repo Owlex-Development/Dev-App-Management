@@ -97,7 +97,7 @@ fun DevManagerTheme(
         // Text and icons without an explicit color default to black otherwise, which is wrong on dark palettes.
         LocalContentColor provides palette.ink,
     ) {
-        MaterialTheme(colorScheme = schemeOf(palette), typography = AppTypography, shapes = AppShapes, content = content)
+        MaterialTheme(colorScheme = schemeOf(palette), typography = appTypography(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ar"), shapes = AppShapes, content = content)
     }
 }
 
