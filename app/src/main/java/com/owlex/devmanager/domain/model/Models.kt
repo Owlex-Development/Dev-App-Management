@@ -19,6 +19,9 @@ data class InvestorProductStat(
     val soldQuantity: Double,
     val revenueCents: Long,
     val commissionCents: Long,
+    /** Quantity and cost value of this product that was written off; the investor bears it. */
+    val writtenOffQuantity: Double = 0.0,
+    val lossCents: Long = 0,
 ) {
     val stockValueCents: Long get() = Math.round(quantity * costCents)
 }
@@ -33,6 +36,8 @@ data class InvestorAccount(
     val payoutCents: Long,
     val debtCents: Long,
     val repaidCents: Long,
+    /** Cost of the investor's stock written off (damaged, expired, lost): their loss, never the shop's. */
+    val lossCents: Long = 0,
 ) {
     val stockValueCents: Long get() = products.sumOf { it.stockValueCents }
     val revenueCents: Long get() = products.sumOf { it.revenueCents }
@@ -190,3 +195,5 @@ sealed interface ClientHistoryEntry {
         override val dateMillis: Long get() = record.dateMillis
     }
 }
+
+enum class WriteOffReason { EXPIRED, DAMAGED, LOST }

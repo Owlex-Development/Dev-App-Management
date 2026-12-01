@@ -99,6 +99,10 @@ class InventoryViewModel @Inject constructor(
         query.value = value
     }
 
+    fun writeOff(id: Long, quantity: Double, reason: com.owlex.devmanager.domain.model.WriteOffReason) {
+        viewModelScope.launch { products.writeOff(id, quantity, reason) }
+    }
+
     fun deleteProduct(id: Long) {
         viewModelScope.launch { products.delete(id) }
     }

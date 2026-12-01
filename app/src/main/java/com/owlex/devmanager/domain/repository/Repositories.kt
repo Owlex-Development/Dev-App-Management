@@ -12,6 +12,11 @@ interface ProductRepository {
     suspend fun get(id: Long): Product?
     suspend fun update(product: Product)
     suspend fun delete(id: Long)
+    /**
+     * Takes [quantity] out of stock as a loss. The cost is taken from the product; the loss belongs to the product's
+     * investor when it has one, otherwise to the shop. Returns false when the quantity is not available.
+     */
+    suspend fun writeOff(productId: Long, quantity: Double, reason: com.owlex.devmanager.domain.model.WriteOffReason): Boolean
 
     /** True when another product (not [excludeId]) already uses this barcode. */
     suspend fun barcodeExists(barcode: String, excludeId: Long = 0): Boolean

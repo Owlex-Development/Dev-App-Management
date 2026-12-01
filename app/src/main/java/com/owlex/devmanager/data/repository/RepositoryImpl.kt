@@ -16,6 +16,7 @@ import com.owlex.devmanager.domain.model.SaleUnit
 import com.owlex.devmanager.domain.model.Supplier
 import com.owlex.devmanager.domain.repository.CatalogRepository
 import com.owlex.devmanager.domain.repository.ProductRepository
+import com.owlex.devmanager.domain.model.WriteOffReason
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.UUID
@@ -29,16 +30,49 @@ import kotlinx.coroutines.withContext
 @Singleton
 class ProductRepositoryImpl @Inject constructor(
     private val dao: ProductDao,
+    private val investors: InvestorDao,
+    private val writeOffs: com.owlex.devmanager.data.local.WriteOffDao,
     @ApplicationContext private val context: Context,
 ) : ProductRepository {
 
     override fun observeAll(): Flow<List<Product>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
 
-    override suspend fun add(product: Product): Long = dao.insert(product.toEntity())
+    override suspend fun add(product: Product): Long {
+        val id = dao.insert(product.toEntity())
+        chargeStock(product)
+        return id
+    }
+
+    /** Stock that becomes an investor's is charged to them at cost: the shop paid for it, they owe it back. */
+    private suspend fun chargeStock(product: Product) {
+        val owner = product.investorId ?: return
+        val cost = Math.round(product.quantity * product.costCents)
+        if (cost > 0) {
+            investors.insertEntry(com.owlex.devmanager.data.local.InvestorEntryEntity(investorId = owner, amountCents = cost, note = product.name))
+        }
+    }
 
     override suspend fun get(id: Long): Product? = dao.getById(id)?.toDomain()
 
-    override suspend fun update(product: Product) = dao.update(product.toEntity())
+    override suspend fun update(product: Product) {
+        val before = dao.getById(product.id)
+        dao.update(product.toEntity())
+        // Linking a product to an investor later charges them for the stock already on the shelf.
+        if (before?.investorId != product.investorId) chargeStock(product)
+    }
+
+    override suspend fun writeOff(productId: Long, quantity: Double, reason: WriteOffReason): Boolean {
+        val product = dao.getById(productId) ?: return false
+        if (quantity <= 0 || quantity > product.quantity) return false
+        dao.update(product.copy(quantity = product.quantity - quantity))
+        writeOffs.insert(
+            com.owlex.devmanager.data.local.StockWriteOffEntity(
+                productId = productId, productName = product.name, quantity = quantity, unitCostCents = product.costCents,
+                investorId = product.investorId, reason = reason.name,
+            ),
+        )
+        return true
+    }
 
     override suspend fun delete(id: Long) {
         val path = dao.getById(id)?.imagePath

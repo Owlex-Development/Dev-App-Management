@@ -71,6 +71,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
     val state by vm.uiState.collectAsState()
     LaunchedEffect(query) { vm.setQuery(query) }
     var deletingProduct by remember { mutableStateOf<Product?>(null) }
+    var writingOff by remember { mutableStateOf<Product?>(null) }
     val inset = LocalBottomBarInset.current
     // Each opening of the sheet gets a fresh form view model.
     var formId by rememberSaveable { mutableIntStateOf(0) }
@@ -149,6 +150,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
                                 ownerName = product.investorId?.let { state.investorNames[it] },
                                 onEdit = { formId++; editingId = product.id; showForm = true },
                                 onDelete = { deletingProduct = product },
+                                onWriteOff = { writingOff = product },
                             )
                         }
                     }
@@ -170,6 +172,41 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
             onConfirm = { vm.deleteProduct(product.id); deletingProduct = null },
             dismissText = stringResource(R.string.common_cancel),
         ) { Text(stringResource(R.string.prod_delete_msg, product.name)) }
+    }
+    writingOff?.let { product ->
+        var qty by remember { mutableStateOf("") }
+        var reason by remember { mutableStateOf(0) }
+        val amount = com.owlex.devmanager.ui.parseAmount(qty)
+        val valid = amount != null && amount > 0 && amount <= product.quantity
+        val owner = product.investorId?.let { state.investorNames[it] }
+        AppDialog(
+            title = stringResource(R.string.writeoff_title, product.name),
+            onDismissRequest = { writingOff = null },
+            confirmText = stringResource(R.string.writeoff_confirm),
+            onConfirm = {
+                if (valid) {
+                    vm.writeOff(product.id, amount!!, com.owlex.devmanager.domain.model.WriteOffReason.entries[reason])
+                    writingOff = null
+                }
+            },
+            dismissText = stringResource(R.string.common_cancel),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppField(
+                    qty, { qty = it }, stringResource(R.string.writeoff_quantity, formatQuantity(product.quantity)),
+                    isError = qty.isNotEmpty() && !valid,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                )
+                com.owlex.devmanager.ui.components.AppSegmented(
+                    listOf(stringResource(R.string.writeoff_expired), stringResource(R.string.writeoff_damaged), stringResource(R.string.writeoff_lost)),
+                    reason, { reason = it },
+                )
+                Text(
+                    if (owner != null) stringResource(R.string.writeoff_bears_investor, owner) else stringResource(R.string.writeoff_bears_shop),
+                    style = MaterialTheme.typography.bodyMedium, color = AppTheme.palette.muted,
+                )
+            }
+        }
     }
     if (showNewCategory) {
         var name by remember { mutableStateOf("") }
@@ -200,7 +237,7 @@ fun InventoryScreen(query: String, modifier: Modifier = Modifier, vm: InventoryV
 }
 
 @Composable
-private fun ProductRow(product: Product, ownerName: String?, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun ProductRow(product: Product, ownerName: String?, onEdit: () -> Unit, onDelete: () -> Unit, onWriteOff: () -> Unit) {
     val p = AppTheme.palette
     val cs = MaterialTheme.colorScheme
     val qty = formatQuantity(product.quantity)
@@ -280,6 +317,8 @@ private fun ProductRow(product: Product, ownerName: String?, onEdit: () -> Unit,
                     formatMoney(product.priceCents), style = MaterialTheme.typography.titleLarge,
                     color = cs.primary, maxLines = 1, modifier = Modifier.weight(1f),
                 )
+                WriteOffButton(onWriteOff)
+                Spacer(Modifier.width(8.dp))
                 DeleteButton(onDelete)
                 Spacer(Modifier.width(8.dp))
                 EditButton(onEdit)
@@ -304,6 +343,26 @@ private fun DeleteButton(onClick: () -> Unit) {
         Icon(
             painterResource(R.drawable.ix_linear_trash), stringResource(R.string.a11y_delete_product),
             tint = cs.error, modifier = Modifier.size(IconSize.md),
+        )
+    }
+}
+
+@Composable
+private fun WriteOffButton(onClick: () -> Unit) {
+    val p = AppTheme.palette
+    val source = remember { MutableInteractionSource() }
+    Box(
+        Modifier
+            .pressScale(source, 0.9f)
+            .size(36.dp)
+            .border(1.dp, p.ink, CircleShape)
+            .clip(CircleShape)
+            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ix_linear_box_remove), stringResource(R.string.a11y_write_off),
+            tint = p.ink, modifier = Modifier.size(IconSize.md),
         )
     }
 }

@@ -31,6 +31,9 @@ abstract class DemoDao {
     @Query("DELETE FROM investor_payments WHERE investorId IN (SELECT id FROM investors WHERE name IN (:investors))")
     protected abstract suspend fun deleteInvestorPayments(investors: List<String>)
 
+    @Query("DELETE FROM stock_writeoffs WHERE productName IN (:products)")
+    protected abstract suspend fun deleteWriteOffs(products: List<String>)
+
     @Query("DELETE FROM investors WHERE name IN (:investors)")
     protected abstract suspend fun deleteInvestors(investors: List<String>)
 
@@ -58,6 +61,7 @@ abstract class DemoDao {
         deleteSupplierPayments(suppliers)
         deleteInvestorEntries(investors)
         deleteInvestorPayments(investors)
+        deleteWriteOffs(products)
         deleteInvestors(investors)
         deleteProducts(products)
         deleteClients(clients)

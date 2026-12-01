@@ -215,3 +215,9 @@
 - [x] Settings in titled sections
 - [x] Delete demo data
 - [ ] Verify on a device
+
+## Round: write-offs and old stock
+- [x] Write-off feature, loss on the owner (investor or shop)
+- [x] Existing stock charged to the investor when linked
+- [ ] Show the shop loss total in Reports once that page exists
+- [ ] Verify on a device

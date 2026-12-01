@@ -19,8 +19,9 @@ import androidx.room.RoomDatabase
         BuyerPaymentEntity::class,
         InvestorPaymentEntity::class,
         InvestorEntryEntity::class,
+        StockWriteOffEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -32,4 +33,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun saleDao(): SaleDao
     abstract fun purchaseDao(): PurchaseDao
     abstract fun demoDao(): DemoDao
+    abstract fun writeOffDao(): WriteOffDao
 }

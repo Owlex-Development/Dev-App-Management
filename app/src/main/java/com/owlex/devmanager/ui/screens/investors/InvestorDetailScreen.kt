@@ -175,6 +175,8 @@ private fun LazyListScope.summary(acc: InvestorAccount, onPay: () -> Unit, onRep
             TotalRow(stringResource(R.string.invr_stock), formatMoney(acc.stockValueCents), AppTheme.palette.ink)
             TotalRow(stringResource(R.string.invr_sales), formatMoney(acc.revenueCents), AppTheme.palette.ink)
             TotalRow(stringResource(R.string.invr_commission), formatMoney(acc.commissionCents), AppTheme.extra.success)
+            // Written-off stock (damaged, expired, lost) is the investor's loss, never the shop's.
+            TotalRow(stringResource(R.string.invr_losses), formatMoney(acc.lossCents), owedColor(acc.lossCents))
         }
     }
     item(key = "actions") {
@@ -210,6 +212,10 @@ private fun LazyListScope.products(acc: InvestorAccount) {
             TotalRow(stringResource(R.string.invr_sold_qty), formatQuantity(p.soldQuantity), AppTheme.palette.ink)
             TotalRow(stringResource(R.string.invr_sales), formatMoney(p.revenueCents), AppTheme.palette.ink)
             TotalRow(stringResource(R.string.invr_commission), formatMoney(p.commissionCents), AppTheme.extra.success)
+            if (p.writtenOffQuantity > 0) {
+                TotalRow(stringResource(R.string.invr_written_off), formatQuantity(p.writtenOffQuantity), AppTheme.palette.ink)
+                TotalRow(stringResource(R.string.invr_losses), formatMoney(p.lossCents), MaterialTheme.colorScheme.error)
+            }
         }
     }
 }

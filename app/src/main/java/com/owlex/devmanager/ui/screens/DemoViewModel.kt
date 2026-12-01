@@ -6,6 +6,7 @@ import com.owlex.devmanager.domain.model.Product
 import com.owlex.devmanager.domain.model.PurchaseLine
 import com.owlex.devmanager.domain.model.SaleLine
 import com.owlex.devmanager.domain.model.SaleUnit
+import com.owlex.devmanager.domain.model.WriteOffReason
 import com.owlex.devmanager.domain.repository.CatalogRepository
 import com.owlex.devmanager.domain.repository.ClientRepository
 import com.owlex.devmanager.domain.repository.InvestorRepository
@@ -164,6 +165,9 @@ class DemoViewModel @Inject constructor(
         val accounts = investors.observeAccounts().first()
         accounts.firstOrNull { it.investor.name == "Partner A" }?.let { investors.repay(it.investor.id, 5000) }
         investors.repay(b, 10000)
+        // Write-offs: investor stock is the investor's loss, the shop's own stock is the shop's.
+        products.writeOff(energy, 3.0, WriteOffReason.DAMAGED)
+        byName["Yogurt Cup"]?.let { products.writeOff(it.id, 4.0, WriteOffReason.EXPIRED) }
         accounts.firstOrNull { it.investor.name == "Partner A" }?.let { investors.pay(it.investor.id, 1000) }
         investors.pay(b, 500)
     }

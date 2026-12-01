@@ -91,3 +91,15 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
         )
     }
 }
+
+/** Adds stock write-offs (damaged, expired or lost stock). */
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `stock_writeoffs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `productId` INTEGER, " +
+                "`productName` TEXT NOT NULL, `quantity` REAL NOT NULL, `unitCostCents` INTEGER NOT NULL, `investorId` INTEGER, " +
+                "`reason` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_writeoffs_investorId` ON `stock_writeoffs` (`investorId`)")
+    }
+}

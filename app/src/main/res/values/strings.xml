@@ -448,4 +448,15 @@
     <string name="invr_purchase_entries">Purchases and repayments</string>
     <string name="invr_open_details">Open details</string>
     <string name="invr_settled">Settled</string>
+    <string name="a11y_write_off">Write off stock</string>
+    <string name="writeoff_title">Write off · %1$s</string>
+    <string name="writeoff_confirm">Write off</string>
+    <string name="writeoff_quantity">Quantity (up to %1$s)</string>
+    <string name="writeoff_expired">Expired</string>
+    <string name="writeoff_damaged">Damaged</string>
+    <string name="writeoff_lost">Lost</string>
+    <string name="writeoff_bears_shop">Your own stock: the loss is the shop\'s.</string>
+    <string name="writeoff_bears_investor">This stock belongs to %1$s: the loss is theirs, the shop carries none.</string>
+    <string name="invr_losses">Losses (written off, borne by investor)</string>
+    <string name="invr_written_off">Written off</string>
 </resources>

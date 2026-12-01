@@ -60,6 +60,22 @@ data class InvestorEntity(
 )
 
 /**
+ * Stock taken out because it was damaged, expired or lost. The cost is copied at that moment; [investorId] is the owner
+ * at that moment (null: the shop's own stock, so the shop bears the loss).
+ */
+@Entity(tableName = "stock_writeoffs", indices = [Index("investorId")])
+data class StockWriteOffEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val productId: Long? = null,
+    val productName: String,
+    val quantity: Double,
+    val unitCostCents: Long,
+    val investorId: Long? = null,
+    val reason: String,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/**
  * The investor's purchase account with the shop: a positive amount is a debt (the shop paid a supplier for the
  * investor's products), a negative amount is a repayment from the investor to the shop.
  */

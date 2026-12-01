@@ -144,3 +144,9 @@
 - The Investments tab is now a list of investor cards (balance chips: due to investor, owes the shop, or settled). Tapping one opens the new page `InvestorDetail` (back goes to Investors, the tab is remembered) with four tabs: Summary (identity with WhatsApp/call, the two balances, overview, Pay and Receive repayment), Products (one card per owned product: stock, rate, sold, sales, commission), Sales money (sold, commission, due, paid, balance, payouts list) and Purchases (bought, repaid, owes the shop, debts and repayments list).
 - Settings is split into titled sections: General (country code), Appearance (design system), Updates (check, version), Sample data (load and delete).
 - "Delete demo data" (with a confirmation) removes only the sample items, found by their sample names, together with their sales, purchases and payments (`DemoDao`, no schema change). Anything the user created under other names stays.
+
+## Write-offs and stock charged to investors
+- Inventory cards have a Write off button (quantity, reason Expired, Damaged or Lost). The dialog says who bears the loss: the shop for its own stock, the investor for owned stock. Stored in `stock_writeoffs` (schema v10).
+- Investor page: "Losses" in the Summary overview and per product in the Products tab (written-off quantity and value).
+- Stock that becomes an investor's is charged to them at cost: when a product is created with an investor, or an existing product is linked to an investor later, `quantity x cost` is added to their purchase debt. Past purchases are therefore covered through the stock still on the shelf. Changing the investor from A to B charges B only; A's debt is not reversed (handle it with a repayment entry).
+- The shop's own write-off total is stored (`WriteOffDao.observeShopLossCents`) for the Reports page, which is not built yet.
