@@ -459,4 +459,10 @@
     <string name="writeoff_bears_investor">This stock belongs to %1$s: the loss is theirs, the shop carries none.</string>
     <string name="invr_losses">Losses (written off, borne by investor)</string>
     <string name="invr_written_off">Written off</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_sub">Choose the app language</string>
+    <string name="settings_language_title">App language</string>
+    <string name="language_system">Device language</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_ar" translatable="false">العربية</string>
 </resources>

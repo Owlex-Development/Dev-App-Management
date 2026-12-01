@@ -150,3 +150,9 @@
 - Investor page: "Losses" in the Summary overview and per product in the Products tab (written-off quantity and value).
 - Stock that becomes an investor's is charged to them at cost: when a product is created with an investor, or an existing product is linked to an investor later, `quantity x cost` is added to their purchase debt. Past purchases are therefore covered through the stock still on the shelf. Changing the investor from A to B charges B only; A's debt is not reversed (handle it with a repayment entry).
 - The shop's own write-off total is stored (`WriteOffDao.observeShopLossCents`) for the Reports page, which is not built yet.
+
+## Arabic
+- Arabic translation of every string in `res/values-ar/strings.xml` (checked: same names and placeholders as English, all six Arabic plural forms for the product count). The language name is shown in its own script (`language_ar`).
+- Settings > General > Language: Device language, English or Arabic (`LocaleHelper`, applied in `MainActivity` and `DevManagerApp`, then the screen restarts). Android 13+ also lists both languages in the system per-app language setting (`locales_config.xml`). No new library.
+- Right-to-left: layouts mirror by themselves; the side drawer slide, the page transitions and the drawer entrance now follow the direction, the back and chevron arrows are auto-mirrored, and the printed supplier statement is right-to-left in Arabic. Arabic keeps Latin digits (0-9) so numbers match the money the app formats.
+- Known limit: the PDF statements drawn on a canvas (supplier and client) are translated but keep a left-to-right column layout.

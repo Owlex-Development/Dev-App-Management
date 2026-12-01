@@ -42,6 +42,8 @@ fun SettingsScreen(
     val demoState by demoVm.state.collectAsState()
     val clearState by demoVm.clearState.collectAsState()
     var showDeleteDemo by rememberSaveable { mutableStateOf(false) }
+    var showLanguage by rememberSaveable { mutableStateOf(false) }
+    val language = com.owlex.devmanager.LocaleHelper.saved(androidx.compose.ui.platform.LocalContext.current)
     val sp = AppTheme.spacing
     val state by updateVm.state.collectAsState()
     val status = when (val s = state) {
@@ -67,6 +69,15 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(sp.md),
     ) {
         SettingsSection(stringResource(R.string.settings_section_general)) {
+            AppListItem(
+                stringResource(R.string.settings_language),
+                subtitle = stringResource(
+                    when (language) { "en" -> R.string.language_en; "ar" -> R.string.language_ar; else -> R.string.language_system },
+                ),
+                leadingIcon = R.drawable.ix_linear_global,
+                onClick = { showLanguage = true },
+            )
+            AppDivider()
             AppListItem(
                 stringResource(R.string.settings_country_code),
                 subtitle = countryCode.ifEmpty { stringResource(R.string.settings_country_code_sub) },
@@ -126,6 +137,23 @@ fun SettingsScreen(
             )
         }
     }
+    }
+    if (showLanguage) {
+        val codes = listOf("", "en", "ar")
+        var choice by remember { mutableStateOf(codes.indexOf(language).coerceAtLeast(0)) }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        AppDialog(
+            title = stringResource(R.string.settings_language_title),
+            onDismissRequest = { showLanguage = false },
+            confirmText = stringResource(R.string.common_ok),
+            onConfirm = { showLanguage = false; com.owlex.devmanager.LocaleHelper.apply(ctx, codes[choice]) },
+            dismissText = stringResource(R.string.common_cancel),
+        ) {
+            com.owlex.devmanager.ui.components.AppSegmented(
+                listOf(stringResource(R.string.language_system), stringResource(R.string.language_en), stringResource(R.string.language_ar)),
+                choice, { choice = it },
+            )
+        }
     }
     if (showDeleteDemo) {
         AppDialog(

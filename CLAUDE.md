@@ -18,7 +18,7 @@ suppliers, investors, owner profile.
 ## Rules
 - One screen = Composable + ViewModel + a single UiState
 - No business logic inside Composables
-- UI text only in `strings.xml` (English only — no Arabic anywhere, in code, docs or comments)
+- UI text only in string resources. English is the source language (`res/values/strings.xml`); the Arabic translation lives only in `res/values-ar/strings.xml`. Every new string needs both. No Arabic anywhere else (code, docs, comments), except the language's own name `language_ar`
 - Never add a library without recording it in `docs/DECISIONS.md`
 
 ## Icons (mandatory)

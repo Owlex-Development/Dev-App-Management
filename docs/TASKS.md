@@ -221,3 +221,7 @@
 - [x] Existing stock charged to the investor when linked
 - [ ] Show the shop loss total in Reports once that page exists
 - [ ] Verify on a device
+
+## Round: Arabic
+- [x] Arabic strings, language switch, right-to-left fixes
+- [ ] Review the Arabic wording on a device; mirror the canvas PDF statements for right-to-left

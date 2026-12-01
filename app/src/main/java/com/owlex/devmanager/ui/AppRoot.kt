@@ -205,6 +205,9 @@ fun AppRoot(
     val scanPrompt = stringResource(R.string.pf_scan_prompt)
     val scanner = rememberLauncherForActivityResult(ScanContract()) { result -> result.contents?.let { query = it } }
     // How far the page slides to the right while the drawer is open.
+    // In a right-to-left language the drawer sits on the right, so the page slides to the left.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val dir = if (rtl) -1f else 1f
     val drawerPx = with(LocalDensity.current) { LocalConfiguration.current.screenWidthDp.dp.toPx() * DrawerShift }
 
     fun settle(open: Boolean) = scope.launch { drawer.animateTo(if (open) 1f else 0f, tween(260)) }
@@ -243,7 +246,7 @@ fun AppRoot(
             .fillMaxSize()
             // The drawer sits behind the page, which slides aside like a card.
             .drawBehind { drawRect(androidx.compose.ui.graphics.lerp(pageBg, p.ink, drawer.value * drawer.value * (3f - 2f * drawer.value))) }
-            .pointerInput(drawerPx, page.isRoot) {
+            .pointerInput(drawerPx, page.isRoot, dir) {
                 // Sub-pages such as Settings have a back arrow and do not open the drawer by swiping.
                 if (!page.isRoot) return@pointerInput
                 detectHorizontalDragGestures(
@@ -251,7 +254,7 @@ fun AppRoot(
                     onDragCancel = { settle(drawer.value > 0.5f) },
                 ) { change, dx ->
                     change.consume()
-                    scope.launch { drawer.snapTo((drawer.value + dx / drawerPx).coerceIn(0f, 1f)) }
+                    scope.launch { drawer.snapTo((drawer.value + dir * dx / drawerPx).coerceIn(0f, 1f)) }
                 }
             },
     ) {
@@ -269,11 +272,11 @@ fun AppRoot(
                     // Eased so the page settles flat against the screen edge and no gap shows while closing.
                     val raw = drawer.value
                     val t = raw * raw * (3f - 2f * raw)
-                    translationX = drawerPx * t
+                    translationX = dir * drawerPx * t
                     val scale = 1f - 0.12f * t
                     scaleX = scale
                     scaleY = scale
-                    transformOrigin = TransformOrigin(0f, 0.5f)
+                    transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0.5f)
                     shape = RoundedCornerShape(32.dp * t)
                     clip = true
                     compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
@@ -306,11 +309,11 @@ fun AppRoot(
                             targetState.isRoot && initialState.isRoot ->
                                 fadeIn(tween(240)) togetherWith fadeOut(tween(140))
                             !targetState.isRoot ->
-                                (slideInHorizontally(tween(300)) { it / 6 } + fadeIn(tween(300))) togetherWith
-                                    (slideOutHorizontally(tween(300)) { -it / 6 } + fadeOut(tween(160)))
+                                (slideInHorizontally(tween(300)) { (it * dir / 6).toInt() } + fadeIn(tween(300))) togetherWith
+                                    (slideOutHorizontally(tween(300)) { (-it * dir / 6).toInt() } + fadeOut(tween(160)))
                             else ->
-                                (slideInHorizontally(tween(300)) { -it / 6 } + fadeIn(tween(300))) togetherWith
-                                    (slideOutHorizontally(tween(300)) { it / 6 } + fadeOut(tween(160)))
+                                (slideInHorizontally(tween(300)) { (-it * dir / 6).toInt() } + fadeIn(tween(300))) togetherWith
+                                    (slideOutHorizontally(tween(300)) { (it * dir / 6).toInt() } + fadeOut(tween(160)))
                         }
                     },
                     label = "page",
@@ -568,7 +571,8 @@ private fun DrawerContent(
 @Composable
 private fun Staggered(progress: Float, index: Int, content: @Composable () -> Unit) {
     val t = ((progress - 0.12f - index * 0.07f) / 0.4f).coerceIn(0f, 1f)
-    Box(Modifier.graphicsLayer { alpha = t; translationX = -(1f - t) * 48.dp.toPx() }) { content() }
+    val side = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) 1f else -1f
+    Box(Modifier.graphicsLayer { alpha = t; translationX = side * (1f - t) * 48.dp.toPx() }) { content() }
 }
 
 @Composable
