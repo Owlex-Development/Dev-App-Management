@@ -166,3 +166,8 @@
 - Data: aggregated queries in `SaleDao` (`observeDailyRevenue`, `observeTopProducts`) plus existing repositories; staggered `Reveal` entrance; EN + AR strings (`dash_*`).
 - Dashboard interactive: the sales chart is touch-and-drag (shows the day and its revenue); each KPI card opens a detail sheet (this vs previous period, change, daily average, margin, best day, collected vs credit); finance, stock, attention, top-product and recent-sale rows open the related page.
 - New dashboard cards: payments (collected vs on credit, progress bar) and the 5 most recent sales (`SaleDao.observePaidCents`, `observeRecent`).
+
+## Logs
+- Settings > Diagnostics > Logs: in-app log page (level filter, expand a line, copy one or all, delete one or all with confirmation). Schema v11 (`app_logs`, migration 10→11).
+- `AppLogger` (singleton) records app start, uncaught crashes (written synchronously before the process dies), sales, purchases and stock write-offs; keeps the newest 1000 lines. Log text is English only; copy format: `time [LEVEL] Tag: message`.
+- New icons: `ix_linear_copy` (converted, currently unused in UI), `ix_linear_document_text`.

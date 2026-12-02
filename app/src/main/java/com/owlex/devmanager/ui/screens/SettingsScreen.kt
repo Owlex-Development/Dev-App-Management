@@ -36,6 +36,7 @@ import com.owlex.devmanager.update.UpdateViewModel
 fun SettingsScreen(
     updateVm: UpdateViewModel,
     onOpenDesignSystem: () -> Unit,
+    onOpenLogs: () -> Unit,
     modifier: Modifier = Modifier,
     demoVm: DemoViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
 ) {
@@ -91,6 +92,14 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.settings_design_system_sub),
                 leadingIcon = R.drawable.ix_linear_color_swatch,
                 onClick = onOpenDesignSystem,
+            )
+        }
+        SettingsSection(stringResource(R.string.settings_section_diagnostics)) {
+            AppListItem(
+                stringResource(R.string.page_logs),
+                subtitle = stringResource(R.string.settings_logs_sub),
+                leadingIcon = R.drawable.ix_linear_document_text,
+                onClick = onOpenLogs,
             )
         }
         SettingsSection(stringResource(R.string.settings_section_updates)) {

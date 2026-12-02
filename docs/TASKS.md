@@ -229,3 +229,7 @@
 ## Dashboard
 - [x] Professional home page (KPIs with deltas, chart, attention, finance, stock value, top products, quick actions)
 - [ ] Verify on a real device
+
+## Logs
+- [x] Log page with copy (one / all) and delete (one / all), crash capture
+- [ ] Verify on a real device

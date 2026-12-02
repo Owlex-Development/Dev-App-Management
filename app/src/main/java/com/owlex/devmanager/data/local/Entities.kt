@@ -214,3 +214,13 @@ data class PurchaseItemEntity(
     val quantity: Double,
     val unitCostCents: Long,
 )
+
+/** One line of the in-app log: level is INFO, WARN or ERROR. */
+@Entity(tableName = "app_logs", indices = [Index("createdAt")])
+data class AppLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val level: String,
+    val tag: String,
+    val message: String,
+    val createdAt: Long = System.currentTimeMillis(),
+)

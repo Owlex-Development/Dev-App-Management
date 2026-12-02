@@ -139,6 +139,7 @@ private enum class Page(
     Notifications(R.string.page_notifications, R.drawable.ix_linear_notification, R.drawable.ix_bold_notification, isRoot = false),
     DesignSystem(R.string.page_gallery, R.drawable.ix_linear_color_swatch, isRoot = false),
     InvestorDetail(R.string.page_investor_detail, R.drawable.ix_linear_trend_up, R.drawable.ix_bold_trend_up, isRoot = false),
+    Logs(R.string.page_logs, R.drawable.ix_linear_document_text, isRoot = false),
 }
 
 private val Roots = Page.entries.filter { it.isRoot }
@@ -149,7 +150,7 @@ private val Page.searchable: Boolean get() = this == Page.Inventory || this == P
 /** Where the back arrow leads from a page that is not a root. */
 private fun parentOf(page: Page, origin: Page): Page =
     when (page) {
-        Page.DesignSystem -> Page.Settings
+        Page.DesignSystem, Page.Logs -> Page.Settings
         Page.InvestorDetail -> Page.Investors
         else -> origin
     }
@@ -326,7 +327,8 @@ fun AppRoot(
                             onOpenInvestors = { page = Page.Investors },
                             onOpenPos = { page = Page.Pos },
                         )
-                        Page.Settings -> SettingsScreen(updateVm, onOpenDesignSystem = { go(Page.DesignSystem) })
+                        Page.Settings -> SettingsScreen(updateVm, onOpenDesignSystem = { go(Page.DesignSystem) }, onOpenLogs = { go(Page.Logs) })
+                        Page.Logs -> com.owlex.devmanager.ui.screens.logs.LogsScreen()
                         Page.DesignSystem -> GalleryScreen(themeId, onThemeChange, colorOverrides, onColorChange)
                         Page.Inventory -> InventoryScreen(query = query)
                         Page.Suppliers -> SuppliersScreen(query = query)

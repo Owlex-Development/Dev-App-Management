@@ -24,6 +24,7 @@ class PurchaseRepositoryImpl @Inject constructor(
     private val suppliers: SupplierDao,
     private val products: com.owlex.devmanager.data.local.ProductDao,
     private val investors: com.owlex.devmanager.data.local.InvestorDao,
+    private val log: com.owlex.devmanager.data.log.AppLogger,
 ) : PurchaseRepository {
 
     override fun observeAccounts(): Flow<List<SupplierAccount>> = combine(
@@ -47,6 +48,7 @@ class PurchaseRepositoryImpl @Inject constructor(
             stock = lines.associate { it.productId to it.quantity },
             items = lines.map { PurchaseItemEntity(purchaseId = 0, productName = it.name, quantity = it.quantity, unitCostCents = it.unitCostCents) },
         )
+        log.info("Purchase", "Recorded: supplier=$supplierId items=${lines.size} total=$totalCents paid=$paidCents (cents)")
         // Stock that belongs to an investor is paid by the shop first, so the cost becomes the investor's debt.
         lines.forEach { line ->
             val owner = products.getById(line.productId)?.investorId ?: return@forEach

@@ -9,7 +9,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SaleRepositoryImpl @Inject constructor(private val sales: SaleDao) : SaleRepository {
+class SaleRepositoryImpl @Inject constructor(
+    private val sales: SaleDao,
+    private val log: com.owlex.devmanager.data.log.AppLogger,
+) : SaleRepository {
     override suspend fun sell(lines: List<SaleLine>, totalCents: Long, paidCents: Long, buyerId: Long?) {
         sales.recordSale(
             SaleEntity(buyerId = buyerId, totalCents = totalCents, paidCents = paidCents),
@@ -20,5 +23,6 @@ class SaleRepositoryImpl @Inject constructor(private val sales: SaleDao) : SaleR
                 )
             },
         )
+        log.info("Sale", "Recorded: items=${lines.size} total=$totalCents paid=$paidCents buyer=${buyerId ?: "-"} (cents)")
     }
 }

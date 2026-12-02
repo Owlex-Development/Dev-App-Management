@@ -33,6 +33,7 @@ class ProductRepositoryImpl @Inject constructor(
     private val investors: InvestorDao,
     private val writeOffs: com.owlex.devmanager.data.local.WriteOffDao,
     @ApplicationContext private val context: Context,
+    private val log: com.owlex.devmanager.data.log.AppLogger,
 ) : ProductRepository {
 
     override fun observeAll(): Flow<List<Product>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -71,6 +72,7 @@ class ProductRepositoryImpl @Inject constructor(
                 investorId = product.investorId, reason = reason.name,
             ),
         )
+        log.warn("Stock", "Write-off: ${product.name} x$quantity reason=${reason.name}")
         return true
     }
 
