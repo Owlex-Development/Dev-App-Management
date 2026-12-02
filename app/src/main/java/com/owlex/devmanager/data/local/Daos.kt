@@ -214,6 +214,12 @@ abstract class SaleDao {
     )
     abstract fun observeTotals(from: Long, to: Long): Flow<SaleTotals>
 
+    @Query("SELECT COALESCE(SUM(paidCents), 0) FROM sales WHERE createdAt BETWEEN :from AND :to")
+    abstract fun observePaidCents(from: Long, to: Long): Flow<Long>
+
+    @Query("SELECT * FROM sales ORDER BY createdAt DESC LIMIT :limit")
+    abstract fun observeRecent(limit: Int): Flow<List<SaleEntity>>
+
     @Query(
         "SELECT ((createdAt + :offsetMs) / 86400000) AS day, SUM(totalCents) AS revenueCents " +
             "FROM sales WHERE createdAt BETWEEN :from AND :to GROUP BY day ORDER BY day",

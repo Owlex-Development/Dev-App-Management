@@ -502,4 +502,16 @@
     <string name="dash_top">أفضل المنتجات</string>
     <string name="dash_top_empty">لا مبيعات في هذه الفترة</string>
     <string name="dash_sold">تم بيع %s</string>
+    <string name="dash_detail_current">هذه الفترة</string>
+    <string name="dash_detail_previous">الفترة السابقة</string>
+    <string name="dash_detail_change">التغير</string>
+    <string name="dash_detail_per_day">المتوسط اليومي</string>
+    <string name="dash_detail_margin">هامش الربح</string>
+    <string name="dash_detail_best_day">أفضل يوم (%s)</string>
+    <string name="dash_payments">المدفوعات</string>
+    <string name="dash_collected">المحصّل</string>
+    <string name="dash_credit">بالآجل</string>
+    <string name="dash_recent">آخر المبيعات</string>
+    <string name="dash_recent_empty">لا مبيعات بعد</string>
+    <string name="dash_unpaid">غير مدفوع %s</string>
 </resources>

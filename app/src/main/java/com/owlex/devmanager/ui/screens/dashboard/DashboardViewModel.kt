@@ -3,6 +3,7 @@ package com.owlex.devmanager.ui.screens.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.owlex.devmanager.data.local.SaleDao
+import com.owlex.devmanager.data.local.SaleEntity
 import com.owlex.devmanager.data.local.SaleTotals
 import com.owlex.devmanager.data.local.TopProductRow
 import com.owlex.devmanager.data.local.WriteOffDao
@@ -36,7 +37,11 @@ data class DashboardUiState(
     val prevSalesCount: Int = 0,
     /** Revenue per day, oldest first; at least a week long so the chart always has a shape. */
     val series: List<Float> = emptyList(),
+    /** One "dd/MM" label per entry of [series]. */
+    val labels: List<String> = emptyList(),
     val topProducts: List<TopProductRow> = emptyList(),
+    val paidCents: Long = 0,
+    val recentSales: List<SaleEntity> = emptyList(),
     val outOfStock: Int = 0,
     val lowStock: Int = 0,
     val expiring: Int = 0,
@@ -60,6 +65,21 @@ data class DashboardUiState(
     val netPositionCents: Long
         get() = clientDebtCents + investorDebtCents - supplierDebtCents - investorDueCents
 
+    /** Part of the period's revenue that is still unpaid by clients. */
+    val creditCents: Long get() = (revenueCents - paidCents).coerceAtLeast(0)
+    val collectedPercent: Float get() = if (revenueCents > 0) (paidCents.toFloat() / revenueCents).coerceIn(0f, 1f) else 0f
+    val marginPercent: Double get() = if (revenueCents > 0) profitCents * 100.0 / revenueCents else 0.0
+    val avgPerDayCents: Long get() = revenueCents / period.days
+
+    /** Index in [series] of the best day inside the selected period; -1 when nothing was sold. */
+    val bestDayIndex: Int
+        get() {
+            val from = series.size - period.days
+            val best = (from.coerceAtLeast(0) until series.size).maxByOrNull { series[it] } ?: return -1
+            return if (series[best] > 0f) best else -1
+        }
+    val bestDayCents: Long get() = bestDayIndex.takeIf { it >= 0 }?.let { Math.round(series[it] * 100.0) } ?: 0
+
     val attentionCount: Int get() = outOfStock + lowStock + expiring + expired
 
     val revenueChange: Double? get() = changePercent(revenueCents, prevRevenueCents)
@@ -77,6 +97,9 @@ private data class SalesPart(
     val prev: SaleTotals,
     val series: List<Float>,
     val top: List<TopProductRow>,
+    val labels: List<String>,
+    val paid: Long = 0,
+    val recent: List<SaleEntity> = emptyList(),
 )
 
 private data class StorePart(
@@ -87,6 +110,9 @@ private data class StorePart(
     val investorDue: Long, val investorsOwed: Int, val investorDebt: Long,
     val shopLoss: Long,
 )
+
+private val DAY_LABEL: java.time.format.DateTimeFormatter =
+    java.time.format.DateTimeFormatter.ofPattern("dd/MM", java.util.Locale.US)
 
 private const val DAY_MS = 86_400_000L
 private const val MIN_CHART_DAYS = 7
@@ -116,14 +142,18 @@ class DashboardViewModel @Inject constructor(
         val chartStart = today.minusDays(chartDays - 1L).atStartOfDay(zone).toInstant().toEpochMilli()
         val offset = zone.rules.getOffset(java.time.Instant.now()).totalSeconds * 1000L
         val firstDay = (chartStart + offset) / DAY_MS
-        combine(
+        val labels = List(chartDays) { i -> LocalDate.ofEpochDay(firstDay + i).format(DAY_LABEL) }
+        val core = combine(
             sales.observeTotals(start, end),
             sales.observeTotals(start - length, start - 1),
             sales.observeDailyRevenue(chartStart, end, offset),
             sales.observeTopProducts(start, end, 5),
         ) { totals, prev, daily, top ->
             val byDay = daily.associate { it.day to it.revenueCents }
-            SalesPart(totals, prev, List(chartDays) { i -> (byDay[firstDay + i] ?: 0L) / 100f }, top)
+            SalesPart(totals, prev, List(chartDays) { i -> (byDay[firstDay + i] ?: 0L) / 100f }, top, labels)
+        }
+        combine(core, sales.observePaidCents(start, end), sales.observeRecent(5)) { part, paid, recent ->
+            part.copy(paid = paid, recent = recent)
         }
     }
 
@@ -155,7 +185,7 @@ class DashboardViewModel @Inject constructor(
             period = p,
             revenueCents = s.totals.revenueCents, profitCents = s.totals.profitCents, salesCount = s.totals.salesCount,
             prevRevenueCents = s.prev.revenueCents, prevProfitCents = s.prev.profitCents, prevSalesCount = s.prev.salesCount,
-            series = s.series, topProducts = s.top,
+            series = s.series, labels = s.labels, topProducts = s.top, paidCents = s.paid, recentSales = s.recent,
             outOfStock = st.outOfStock, lowStock = st.lowStock, expiring = st.expiring, expired = st.expired,
             clientDebtCents = st.clientDebt, clientDebtors = st.clientDebtors,
             supplierDebtCents = st.supplierDebt, supplierCreditors = st.supplierCreditors,

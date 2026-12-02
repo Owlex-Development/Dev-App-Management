@@ -501,4 +501,16 @@
     <string name="dash_top">Top products</string>
     <string name="dash_top_empty">No sales in this period</string>
     <string name="dash_sold">%s sold</string>
+    <string name="dash_detail_current">This period</string>
+    <string name="dash_detail_previous">Previous period</string>
+    <string name="dash_detail_change">Change</string>
+    <string name="dash_detail_per_day">Daily average</string>
+    <string name="dash_detail_margin">Profit margin</string>
+    <string name="dash_detail_best_day">Best day (%s)</string>
+    <string name="dash_payments">Payments</string>
+    <string name="dash_collected">Collected</string>
+    <string name="dash_credit">On credit</string>
+    <string name="dash_recent">Recent sales</string>
+    <string name="dash_recent_empty">No sales yet</string>
+    <string name="dash_unpaid">Unpaid %s</string>
 </resources>

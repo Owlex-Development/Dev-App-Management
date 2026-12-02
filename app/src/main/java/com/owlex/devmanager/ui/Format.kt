@@ -36,3 +36,8 @@ fun formatDate(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneO
 @androidx.compose.runtime.Composable
 fun productCountText(count: Int): String =
     androidx.compose.ui.platform.LocalContext.current.resources.getQuantityString(com.owlex.devmanager.R.plurals.sup_products_count, count, count)
+
+/** "25/12 14:30" in the device time zone. */
+fun formatDayTime(millis: Long): String =
+    java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.US)
+        .format(Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()))
