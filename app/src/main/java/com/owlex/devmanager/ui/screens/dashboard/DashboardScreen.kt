@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -308,6 +309,7 @@ private fun InfoRow(@DrawableRes icon: Int, text: String, value: String?, tone: 
 
 enum class KpiKind { REVENUE, PROFIT, SALES, BASKET }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KpiDetailSheet(kind: KpiKind, state: DashboardUiState, onDismiss: () -> Unit) {
     val p = AppTheme.palette
