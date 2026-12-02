@@ -13,6 +13,7 @@ import com.owlex.devmanager.data.local.MIGRATION_6_7
 import com.owlex.devmanager.data.local.MIGRATION_7_8
 import com.owlex.devmanager.data.local.MIGRATION_8_9
 import com.owlex.devmanager.data.local.MIGRATION_9_10
+import com.owlex.devmanager.data.local.MIGRATION_10_11
 import com.owlex.devmanager.data.local.PurchaseDao
 import com.owlex.devmanager.data.local.InvestorDao
 import com.owlex.devmanager.data.local.ProductDao
