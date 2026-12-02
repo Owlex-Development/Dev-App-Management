@@ -190,6 +190,11 @@ interface ProductDao {
 
 data class SaleTotals(val revenueCents: Long, val profitCents: Long, val salesCount: Int)
 
+/** Revenue of one local day; [day] counts days since 1970-01-01 in the device time zone. */
+data class DayRevenue(val day: Long, val revenueCents: Long)
+
+data class TopProductRow(val productName: String, val quantity: Double, val revenueCents: Long)
+
 @Dao
 abstract class SaleDao {
     @Query("SELECT * FROM sales ORDER BY createdAt DESC")
@@ -208,6 +213,20 @@ abstract class SaleDao {
         """,
     )
     abstract fun observeTotals(from: Long, to: Long): Flow<SaleTotals>
+
+    @Query(
+        "SELECT ((createdAt + :offsetMs) / 86400000) AS day, SUM(totalCents) AS revenueCents " +
+            "FROM sales WHERE createdAt BETWEEN :from AND :to GROUP BY day ORDER BY day",
+    )
+    abstract fun observeDailyRevenue(from: Long, to: Long, offsetMs: Long): Flow<List<DayRevenue>>
+
+    @Query(
+        "SELECT si.productName AS productName, SUM(si.quantity) AS quantity, " +
+            "CAST(ROUND(SUM(si.quantity * si.unitPriceCents)) AS INTEGER) AS revenueCents " +
+            "FROM sale_items si INNER JOIN sales s ON s.id = si.saleId " +
+            "WHERE s.createdAt BETWEEN :from AND :to GROUP BY si.productName ORDER BY revenueCents DESC LIMIT :limit",
+    )
+    abstract fun observeTopProducts(from: Long, to: Long, limit: Int): Flow<List<TopProductRow>>
 
     @Insert
     protected abstract suspend fun insertSale(sale: SaleEntity): Long

@@ -225,3 +225,7 @@
 ## Round: Arabic
 - [x] Arabic strings, language switch, right-to-left fixes
 - [ ] Review the Arabic wording on a device
+
+## Dashboard
+- [x] Professional home page (KPIs with deltas, chart, attention, finance, stock value, top products, quick actions)
+- [ ] Verify on a real device

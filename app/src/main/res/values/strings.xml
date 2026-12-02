@@ -465,4 +465,40 @@
     <string name="language_system">Device language</string>
     <string name="language_en" translatable="false">English</string>
     <string name="language_ar" translatable="false">العربية</string>
+    <string name="dash_period_today">Today</string>
+    <string name="dash_period_week">7 days</string>
+    <string name="dash_period_month">30 days</string>
+    <string name="dash_period_year">1 year</string>
+    <string name="dash_quick_sale">New sale</string>
+    <string name="dash_quick_product">Add product</string>
+    <string name="dash_quick_purchase">Purchase</string>
+    <string name="dash_revenue">Revenue</string>
+    <string name="dash_profit">Gross profit</string>
+    <string name="dash_sales">Sales</string>
+    <string name="dash_basket">Average basket</string>
+    <string name="dash_chart_title">Sales trend</string>
+    <string name="dash_attention">Needs attention</string>
+    <string name="dash_all_good">Everything is in order</string>
+    <string name="dash_out_of_stock">%d out of stock</string>
+    <string name="dash_low_stock">%d low on stock</string>
+    <string name="dash_expired">%d expired</string>
+    <string name="dash_expiring">%d expiring soon</string>
+    <string name="dash_attn_clients">%d clients with unpaid balance</string>
+    <string name="dash_attn_suppliers">%d suppliers waiting for payment</string>
+    <string name="dash_attn_investors">%d investors waiting for payout</string>
+    <string name="dash_finance">Financial position</string>
+    <string name="dash_fin_receivable">Clients owe you</string>
+    <string name="dash_fin_investor_debt">Investors owe you</string>
+    <string name="dash_fin_payable">You owe suppliers</string>
+    <string name="dash_fin_investor_due">You owe investors</string>
+    <string name="dash_fin_net">Net position</string>
+    <string name="dash_stock">Stock value</string>
+    <string name="dash_stock_cost">At cost</string>
+    <string name="dash_stock_retail">At retail</string>
+    <string name="dash_stock_profit">Expected profit</string>
+    <string name="dash_stock_investor">Owned by investors</string>
+    <string name="dash_stock_loss">Write-off losses</string>
+    <string name="dash_top">Top products</string>
+    <string name="dash_top_empty">No sales in this period</string>
+    <string name="dash_sold">%s sold</string>
 </resources>

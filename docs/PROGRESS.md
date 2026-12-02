@@ -159,3 +159,8 @@
 
 ## Arabic font
 - When the app language is Arabic, the whole app uses Tajawal (Regular, Medium, Bold in `res/font`); other languages keep Comic Neue (`appTypography(arabic)` in `Type.kt`, chosen in `DevManagerTheme`).
+
+## Dashboard (home page)
+- Period selector (today / 7 days / 30 days / 1 year) drives the KPI cards (revenue, gross profit, sales, average basket) with the change versus the previous period of the same length.
+- Sales trend line chart (daily, at least 7 days), quick actions (new sale, add product, purchase), "Needs attention" rows that open the related page (stock, expiry, client / supplier / investor balances), financial position (receivables, payables, investor dues, net), stock value (cost, retail, expected profit, investor-owned, write-off losses) and top 5 products.
+- Data: aggregated queries in `SaleDao` (`observeDailyRevenue`, `observeTopProducts`) plus existing repositories; staggered `Reveal` entrance; EN + AR strings (`dash_*`).

@@ -319,6 +319,13 @@ fun AppRoot(
                     label = "page",
                 ) { current ->
                     when (current) {
+                        Page.Dashboard -> com.owlex.devmanager.ui.screens.dashboard.DashboardScreen(
+                            onOpenInventory = { page = Page.Inventory },
+                            onOpenClients = { page = Page.Buyers },
+                            onOpenSuppliers = { page = Page.Suppliers },
+                            onOpenInvestors = { page = Page.Investors },
+                            onOpenPos = { page = Page.Pos },
+                        )
                         Page.Settings -> SettingsScreen(updateVm, onOpenDesignSystem = { go(Page.DesignSystem) })
                         Page.DesignSystem -> GalleryScreen(themeId, onThemeChange, colorOverrides, onColorChange)
                         Page.Inventory -> InventoryScreen(query = query)
