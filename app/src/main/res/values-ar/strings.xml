@@ -517,17 +517,11 @@
     <string name="page_logs">السجل</string>
     <string name="settings_section_diagnostics">التشخيص</string>
     <string name="settings_logs_sub">الأحداث والأخطاء التي سجلها التطبيق</string>
-    <string name="logs_filter_all">الكل</string>
-    <string name="logs_filter_info">معلومات</string>
-    <string name="logs_filter_warn">تحذيرات</string>
-    <string name="logs_filter_error">أخطاء</string>
     <string name="logs_copy_all">نسخ الكل</string>
-    <string name="logs_clear_all">حذف الكل</string>
-    <string name="logs_copy">نسخ</string>
-    <string name="logs_delete">حذف</string>
-    <string name="logs_copied">تم النسخ</string>
-    <string name="logs_empty_title">لا سجلات</string>
-    <string name="logs_empty_message">ستظهر هنا الأحداث المهمة والأخطاء.</string>
-    <string name="logs_clear_title">حذف كل السجلات؟</string>
-    <string name="logs_clear_message">ستُحذف كل أسطر السجل ولا يمكن التراجع عن ذلك.</string>
+    <string name="logs_refresh">تحديث</string>
+    <string name="logs_clear">مسح</string>
+    <string name="logs_loading">جارٍ التحميل…</string>
+    <string name="logs_copied_lines">تم نسخ %d سطرًا</string>
+    <string name="logs_too_large">الحجم كبير: تم نسخ الجزء الأخير</string>
+    <string name="logs_truncated">… (يُعرض آخر %dk حرف؛ \"نسخ الكل\" ينسخ كل شيء)\n</string>
 </resources>

@@ -114,3 +114,10 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_app_logs_createdAt` ON `app_logs` (`createdAt`)")
     }
 }
+
+/** The in-app log moved from the database to a file, so its table is dropped. */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `app_logs`")
+    }
+}

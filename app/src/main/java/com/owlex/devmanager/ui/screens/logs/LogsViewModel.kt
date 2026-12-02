@@ -2,47 +2,43 @@ package com.owlex.devmanager.ui.screens.logs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.owlex.devmanager.data.local.AppLogEntity
-import com.owlex.devmanager.data.local.LogDao
+import com.owlex.devmanager.data.log.AppLogger
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** Level filter; [level] is null for "all". */
-enum class LogFilter(val level: String?) { ALL(null), INFO("INFO"), WARN("WARN"), ERROR("ERROR") }
-
-data class LogsUiState(
-    val filter: LogFilter = LogFilter.ALL,
-    val logs: List<AppLogEntity> = emptyList(),
-    val total: Int = 0,
-)
-
-private val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)
-
-/** "2026-12-02 10:44:21 [ERROR] Tag: message" - the text that is copied. */
-fun formatLogLine(log: AppLogEntity): String =
-    "${TimeFormat.format(Instant.ofEpochMilli(log.createdAt).atZone(ZoneId.systemDefault()))} [${log.level}] ${log.tag}: ${log.message}"
+/** The complete report; [loading] is true while it is being built. */
+data class LogsUiState(val report: String = "", val loading: Boolean = true)
 
 @HiltViewModel
-class LogsViewModel @Inject constructor(private val dao: LogDao) : ViewModel() {
-    private val filter = MutableStateFlow(LogFilter.ALL)
+class LogsViewModel @Inject constructor(private val logger: AppLogger) : ViewModel() {
+    private val _uiState = MutableStateFlow(LogsUiState())
+    val uiState: StateFlow<LogsUiState> = _uiState
 
-    val uiState: StateFlow<LogsUiState> = combine(filter, dao.observeAll()) { f, all ->
-        LogsUiState(f, all.filter { f.level == null || it.level == f.level }, all.size)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LogsUiState())
+    init { load() }
 
-    fun setFilter(value: LogFilter) { filter.value = value }
+    fun load() {
+        _uiState.value = _uiState.value.copy(loading = true)
+        viewModelScope.launch {
+            val report = withContext(Dispatchers.IO) { logger.buildReport() }
+            _uiState.value = LogsUiState(report, loading = false)
+        }
+    }
 
-    fun delete(id: Long) { viewModelScope.launch { dao.delete(id) } }
-
-    fun clear() { viewModelScope.launch { dao.clear() } }
+    fun clear() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { logger.clear() }
+            load()
+        }
+    }
 }
+
+/** How much of the report is drawn; a very long text makes the view slow, copying always takes it all. */
+const val LogShownChars = 200_000
+
+/** Used when the whole report is too large for the clipboard: the newest part matters most. */
+const val LogFallbackChars = 400_000

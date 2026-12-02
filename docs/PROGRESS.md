@@ -168,6 +168,7 @@
 - New dashboard cards: payments (collected vs on credit, progress bar) and the 5 most recent sales (`SaleDao.observePaidCents`, `observeRecent`).
 
 ## Logs
-- Settings > Diagnostics > Logs: in-app log page (level filter, expand a line, copy one or all, delete one or all with confirmation). Schema v11 (`app_logs`, migration 10→11).
-- `AppLogger` (singleton) records app start, uncaught crashes (written synchronously before the process dies), sales, purchases and stock write-offs; keeps the newest 1000 lines. Log text is English only; copy format: `time [LEVEL] Tag: message`.
-- New icons: `ix_linear_copy` (converted, currently unused in UI), `ix_linear_document_text`.
+- Settings > Diagnostics > Logs, modelled on the ApkInstall app's log screen: one selectable monospace text (device summary, the app's own log, the system log lines of this app), buttons Copy all / Refresh / Clear, opens at the newest line, shows only the last 200k characters (copy takes everything, falls back to the last 400k if the clipboard refuses).
+- `AppLogger` (singleton, file `app.log` in app files, capped 300 KB → newest 150 KB kept) records app start, uncaught crashes (written directly before the process dies), sales, purchases and stock write-offs. Log text is English only.
+- Schema v12: the table `app_logs` of v11 is dropped (migration 11→12); the log lives in a file.
+- Icons: `ix_linear_document_text`.

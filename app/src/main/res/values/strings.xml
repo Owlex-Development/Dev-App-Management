@@ -516,17 +516,11 @@
     <string name="page_logs">Logs</string>
     <string name="settings_section_diagnostics">Diagnostics</string>
     <string name="settings_logs_sub">Events and errors recorded by the app</string>
-    <string name="logs_filter_all">All</string>
-    <string name="logs_filter_info">Info</string>
-    <string name="logs_filter_warn">Warnings</string>
-    <string name="logs_filter_error">Errors</string>
     <string name="logs_copy_all">Copy all</string>
-    <string name="logs_clear_all">Delete all</string>
-    <string name="logs_copy">Copy</string>
-    <string name="logs_delete">Delete</string>
-    <string name="logs_copied">Copied</string>
-    <string name="logs_empty_title">No logs</string>
-    <string name="logs_empty_message">Important events and errors will appear here.</string>
-    <string name="logs_clear_title">Delete all logs?</string>
-    <string name="logs_clear_message">Every log line will be removed. This cannot be undone.</string>
+    <string name="logs_refresh">Refresh</string>
+    <string name="logs_clear">Clear</string>
+    <string name="logs_loading">Loading…</string>
+    <string name="logs_copied_lines">Copied %d lines</string>
+    <string name="logs_too_large">Too large: copied the last part</string>
+    <string name="logs_truncated">… (showing the last %dk characters; \"Copy all\" copies everything)\n</string>
 </resources>

@@ -60,5 +60,5 @@
 | 2026-12-01 | Room schema v10 with explicit `MIGRATION_9_10`: new `stock_writeoffs` table | Stock write-offs (expired, damaged, lost) copy the cost and the owner at that moment. Investor-owned stock is the investor's loss (no change to what the shop owes or is owed: unsold stock earns nothing and the purchase debt stays); the shop's own stock is the shop's loss. No new library |
 | 2026-12-01 | Tajawal (OFL) bundled in `res/font` for Arabic only | Comic Neue has no Arabic letters, so Arabic fell back to the system font. Tajawal (Regular, Medium, Bold) is used when the app language is Arabic; other languages keep Comic Neue. A font file, not a library |
 
-## Schema v11: app_logs
-- In-app log stored in Room (`app_logs`, migration 10→11) so crashes survive a restart; capped at 1000 lines. No new library.
+## Logs in a file, not Room (schema v12)
+- The in-app log is a capped text file (like the ApkInstall app) so it can be shown and copied as one report and survives crashes; v11's `app_logs` table is dropped by migration 11→12. No new library.
