@@ -236,4 +236,5 @@
 
 ## Claude design system
 - [x] Claude / Claude Dark palettes
-- [ ] Decide whether to adopt the Claude fonts and radii (conflicts with the flat style rules)
+- [x] Claude fonts applied to the Claude palettes
+- [ ] Radii and shadows of the Claude tokens (conflict with flat style; not applied)

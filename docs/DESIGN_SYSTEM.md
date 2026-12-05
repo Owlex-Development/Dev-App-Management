@@ -111,5 +111,4 @@ Two palettes derived from the Claude design tokens (source: `Owlex-Development/O
 `docs/claude-design/`): **Claude** (`claude`, parchment `#F0EEE6`, ivory panel `#FAF9F5`, oat bar `#E3DACC`,
 slate ink `#141413`) and **Claude Dark** (`claude_dark`, charcoal `#262620`, panel `#30302E`, bar `#1F1E1D`).
 The accent is clay (`#C6613F` light, `#D97757` dark; the light one is deepened to pass the 3:1 contrast check).
-Only colors are adopted: the tokens' shadows, serif/sans fonts (Source Serif 4, Archivo) and radii conflict with
-the flat, no-shadow, Comic Neue / Tajawal rules above and are not applied.
+In the two Claude palettes (Latin languages) headings use Source Serif 4 (weight 600 ceiling) and the interface uses Archivo, as in the tokens; Arabic keeps Tajawal. Shadows and radii are not applied: they conflict with the flat, no-shadow rules and `AppShape` is global.

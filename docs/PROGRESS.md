@@ -175,3 +175,4 @@
 
 ## Claude design system
 - Added palettes Claude and Claude Dark (colors from the Owlex-Data tokens); token files stored in `docs/claude-design/`. Contrast script updated to treat any palette whose name ends with "Dark" as dark. Fonts, shadows and radii intentionally not adopted (see DESIGN_SYSTEM.md).
+- Claude palettes now use the Claude type pairing (Source Serif 4 headings, Archivo interface; Latin languages only). Fonts in `res/font`: `archivo_*`, `source_serif_*`.
