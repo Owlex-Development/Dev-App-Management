@@ -62,4 +62,6 @@
 
 ## Logs in a file, not Room (schema v12)
 - The in-app log is a capped text file (like the ApkInstall app) so it can be shown and copied as one report and survives crashes; v11's `app_logs` table is dropped by migration 11→12. No new library.
-| 2026-12-05 | Archivo + Source Serif 4 (OFL) bundled in `res/font` for the Claude palettes | Applies the Claude design tokens' type pairing (serif headings, sans interface) to the `claude` / `claude_dark` palettes in Latin languages only; Arabic keeps Tajawal and every other palette keeps Comic Neue. Font files, not libraries. Radii and shadows are not applied because `AppShape` is global and the app rules are flat/no shadow |
+
+## Claude fonts
+- Archivo + Source Serif 4 (OFL) bundled in `res/font` for the `claude` / `claude_dark` palettes (Latin languages only; Arabic keeps Tajawal, other palettes keep Comic Neue). Font files, not libraries. Radii and shadows are not applied: `AppShape` is global and the app rules are flat / no shadow.
