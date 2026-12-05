@@ -233,3 +233,7 @@
 ## Logs
 - [x] Log page with copy (one / all) and delete (one / all), crash capture
 - [ ] Verify on a real device
+
+## Claude design system
+- [x] Claude / Claude Dark palettes
+- [ ] Decide whether to adopt the Claude fonts and radii (conflicts with the flat style rules)

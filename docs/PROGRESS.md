@@ -172,3 +172,6 @@
 - `AppLogger` (singleton, file `app.log` in app files, capped 300 KB → newest 150 KB kept) records app start, uncaught crashes (written directly before the process dies), sales, purchases and stock write-offs. Log text is English only.
 - Schema v12: the table `app_logs` of v11 is dropped (migration 11→12); the log lives in a file.
 - Icons: `ix_linear_document_text`.
+
+## Claude design system
+- Added palettes Claude and Claude Dark (colors from the Owlex-Data tokens); token files stored in `docs/claude-design/`. Contrast script updated to treat any palette whose name ends with "Dark" as dark. Fonts, shadows and radii intentionally not adopted (see DESIGN_SYSTEM.md).

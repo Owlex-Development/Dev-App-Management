@@ -18,6 +18,8 @@
     <string name="theme_sand">رملي</string>
     <string name="theme_sage">أخضر مريمي</string>
     <string name="theme_sky">سماوي</string>
+    <string name="theme_claude">كلود</string>
+    <string name="theme_claude_dark">كلود داكن</string>
     <string name="theme_dark">داكن</string>
     <string name="chart_title">إجمالي الأرباح</string>
     <string name="chart_delta">%1$s في هذه الفترة</string>

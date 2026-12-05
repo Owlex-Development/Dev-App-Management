@@ -105,3 +105,11 @@ bar exists on root pages only:
 ## Gallery
 `ui/screens/GalleryScreen.kt` (route `gallery`, opened from Settings) shows every component with a
 palette switcher independent of the app palette — a live reference for any new screen.
+
+## Claude palettes
+Two palettes derived from the Claude design tokens (source: `Owlex-Development/Owlex-Data`, copies in
+`docs/claude-design/`): **Claude** (`claude`, parchment `#F0EEE6`, ivory panel `#FAF9F5`, oat bar `#E3DACC`,
+slate ink `#141413`) and **Claude Dark** (`claude_dark`, charcoal `#262620`, panel `#30302E`, bar `#1F1E1D`).
+The accent is clay (`#C6613F` light, `#D97757` dark; the light one is deepened to pass the 3:1 contrast check).
+Only colors are adopted: the tokens' shadows, serif/sans fonts (Source Serif 4, Archivo) and radii conflict with
+the flat, no-shadow, Comic Neue / Tajawal rules above and are not applied.

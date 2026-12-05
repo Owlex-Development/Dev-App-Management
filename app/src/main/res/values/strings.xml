@@ -19,6 +19,8 @@
     <string name="theme_sand">Sand</string>
     <string name="theme_sage">Sage</string>
     <string name="theme_sky">Sky</string>
+    <string name="theme_claude">Claude</string>
+    <string name="theme_claude_dark">Claude Dark</string>
     <string name="theme_dark">Dark</string>
     <string name="chart_title">Total earnings</string>
     <string name="chart_delta">%1$s this period</string>

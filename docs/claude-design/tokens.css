@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Claude Design System — Tokens
+   --------------------------------------------------------------------------
+   A faithful, token-for-token recreation of the Claude (claude.ai) PWA
+   design language. Mirrors tokens/claude-tokens.json.
+
+   Naming follows Anthropic's own families:
+     Clay  — the terracotta accent        Ivory — warm paper surfaces
+     Slate — warm dark neutrals            Cloud — warm grays
+
+   Usage:
+     <html data-theme="dark">          (toggle dark mode)
+     CSS classes in components.css consume these variables.
+
+   Free font substitutes (Claude's real faces are proprietary):
+     Anthropic Serif / Copernicus  ->  Source Serif 4
+     Anthropic Sans / Styrene B    ->  Archivo
+     Anthropic Mono                ->  JetBrains Mono
+   ========================================================================== */
+
+:root {
+  /* ---- Primitive palette ---------------------------------------------- */
+  --cd-clay-50: #FBF0EB;
+  --cd-clay-100: #F6DCCF;
+  --cd-clay-200: #ECBFA6;
+  --cd-clay-300: #E09A77;
+  --cd-clay-500: #D97757;   /* Clay — the single chromatic accent */
+  --cd-clay-600: #C6613F;   /* Clay Deep — hover / pressed */
+  --cd-clay-700: #B2583B;
+
+  --cd-ivory-25: #FAF9F5;   /* elevated cards, composer */
+  --cd-ivory-50: #F0EEE6;   /* parchment canvas */
+  --cd-ivory-75: #F5E3C7;   /* manilla — featured surfaces */
+  --cd-ivory-100: #E3DACC;  /* oat — sidebar, panels */
+
+  --cd-slate-900: #141413;  /* near-black with warmth, never pure black */
+  --cd-slate-800: #1F1E1D;
+  --cd-slate-700: #262620;
+  --cd-slate-600: #30302E;
+  --cd-slate-550: #3A3934;
+  --cd-slate-500: #3D3D3A;
+  --cd-slate-400: #5E5D59;
+  --cd-slate-300: #87867F;
+  --cd-slate-200: #B0AEA5;
+  --cd-slate-100: #CCCBC8;
+
+  --cd-success: #17A34A;
+  --cd-warning: #EAB308;
+  --cd-danger: #B53333;
+  --cd-focus: #3898EC;      /* the only cool color — accessibility rings */
+
+  /* ---- Typography ------------------------------------------------------ */
+  --cd-font-serif: "Source Serif 4", "Anthropic Serif", "Copernicus", "Tiempos", Georgia, "Times New Roman", serif;
+  --cd-font-sans: "Archivo", "Anthropic Sans", "Styrene B", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cd-font-mono: "JetBrains Mono", "Anthropic Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --cd-text-display: 32px;
+  --cd-text-h1: 24px;
+  --cd-text-h2: 22px;
+  --cd-text-h3: 18px;
+  --cd-text-body: 16px;
+  --cd-text-body-sm: 14px;
+  --cd-text-caption: 12px;
+  --cd-text-mono: 13px;
+
+  --cd-tracking-caption: -0.1px;
+  --cd-tracking-label: 0.12px;
+
+  /* ---- Spacing (base unit 4px) ---------------------------------------- */
+  --cd-space-1: 4px;
+  --cd-space-2: 8px;
+  --cd-space-3: 12px;
+  --cd-space-4: 16px;
+  --cd-space-5: 20px;
+  --cd-space-6: 24px;
+  --cd-space-8: 32px;
+  --cd-space-10: 40px;
+  --cd-space-12: 48px;
+  --cd-space-16: 64px;
+  --cd-space-24: 96px;
+
+  /* ---- Radius ---------------------------------------------------------- */
+  --cd-radius-sm: 8px;
+  --cd-radius-md: 12px;
+  --cd-radius-lg: 16px;
+  --cd-radius-xl: 24px;
+  --cd-radius-pill: 999px;
+
+  /* ---- Elevation (whisper shadows + hairline rings — never heavy) ------ */
+  --cd-shadow-xs: 0 1px 2px rgba(20,20,19,0.04);
+  --cd-shadow-sm: 0 4px 24px rgba(20,20,19,0.05);   /* the whisper shadow */
+  --cd-shadow-md: 0 4px 24px rgba(20,20,19,0.08);
+  --cd-shadow-lg: 0 12px 40px rgba(20,20,19,0.12);
+  --cd-ring: 0 0 0 1px var(--cd-slate-100);
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --cd-motion-fast: 150ms;
+  --cd-motion-base: 200ms;
+  --cd-motion-slow: 300ms;
+  --cd-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Layout ---------------------------------------------------------- */
+  --cd-sidebar-width: 260px;
+  --cd-content-max: 720px;
+  --cd-composer-max: 696px;
+  --cd-topbar-height: 56px;
+
+  /* ======================================================================
+     SEMANTIC TOKENS — LIGHT (Claude PWA, default)
+     ====================================================================== */
+  --cd-bg-app: var(--cd-ivory-50);
+  --cd-bg-sidebar: var(--cd-ivory-100);
+  --cd-bg-elevated: var(--cd-ivory-25);
+  --cd-bg-feature: var(--cd-ivory-75);
+  --cd-bg-hover: rgba(20,20,19,0.05);
+  --cd-bg-selected: rgba(20,20,19,0.03);
+
+  --cd-bubble-user: var(--cd-ivory-25);
+
+  --cd-code-bg: #191918;
+  --cd-code-text: #E3DACC;
+  --cd-code-border: rgba(250,249,245,0.08);
+
+  --cd-text-primary: var(--cd-slate-900);
+  --cd-text-secondary: var(--cd-slate-500);
+  --cd-text-muted: var(--cd-slate-400);
+  --cd-text-tertiary: var(--cd-slate-300);
+  --cd-text-faint: var(--cd-slate-200);
+  --cd-text-inverse: var(--cd-ivory-25);
+
+  --cd-border-subtle: rgba(20,20,19,0.07);
+  --cd-border-hairline: var(--cd-ivory-100);
+  --cd-border-default: #C5C2B6;
+  --cd-border-strong: var(--cd-slate-300);
+
+  --cd-accent: var(--cd-clay-500);
+  --cd-accent-hover: var(--cd-clay-600);
+  --cd-accent-pressed: var(--cd-clay-700);
+  --cd-accent-soft: rgba(217,119,87,0.10);
+  --cd-accent-on: var(--cd-ivory-25);
+
+  --cd-link: var(--cd-clay-600);
+
+  --cd-danger-soft: rgba(181,51,51,0.10);
+
+  --cd-focus-ring: 0 0 0 3px rgba(56,152,236,0.30);
+
+  --cd-send-disabled: var(--cd-slate-100);
+
+  --cd-selection-bg: rgba(217,119,87,0.20);
+  --cd-scrollbar-thumb: rgba(20,20,19,0.16);
+  --cd-scrollbar-track: transparent;
+}
+
+/* ========================================================================
+   SEMANTIC TOKENS — DARK (Claude PWA)
+   ======================================================================== */
+[data-theme="dark"] {
+  --cd-bg-app: var(--cd-slate-700);
+  --cd-bg-sidebar: var(--cd-slate-800);
+  --cd-bg-elevated: var(--cd-slate-600);
+  --cd-bg-feature: var(--cd-slate-550);
+  --cd-bg-hover: rgba(250,249,245,0.06);
+  --cd-bg-selected: rgba(250,249,245,0.04);
+
+  --cd-bubble-user: #3E3D38;
+
+  --cd-code-bg: var(--cd-slate-900);
+  --cd-code-text: #E3DACC;
+  --cd-code-border: rgba(250,249,245,0.10);
+
+  --cd-text-primary: var(--cd-ivory-25);
+  --cd-text-secondary: var(--cd-slate-200);
+  --cd-text-muted: var(--cd-slate-300);
+  --cd-text-tertiary: #7C7B72;
+  --cd-text-faint: var(--cd-slate-400);
+  --cd-text-inverse: var(--cd-slate-900);
+
+  --cd-border-subtle: rgba(250,249,245,0.10);
+  --cd-border-hairline: #2B2A27;
+  --cd-border-default: var(--cd-slate-500);
+  --cd-border-strong: #56554D;
+
+  --cd-accent: var(--cd-clay-500);
+  --cd-accent-hover: #E58663;      /* brightens on dark, never deepens */
+  --cd-accent-pressed: var(--cd-clay-600);
+  --cd-accent-soft: rgba(217,119,87,0.16);
+  --cd-accent-on: var(--cd-ivory-25);
+
+  --cd-link: var(--cd-clay-500);
+
+  --cd-danger: #CC6666;
+  --cd-danger-soft: rgba(204,102,102,0.14);
+  --cd-success: #58A56F;
+
+  --cd-focus-ring: 0 0 0 3px rgba(56,152,236,0.35);
+
+  --cd-send-disabled: #4A4944;
+
+  --cd-selection-bg: rgba(217,119,87,0.28);
+  --cd-scrollbar-thumb: rgba(250,249,245,0.14);
+
+  --cd-shadow-xs: 0 1px 2px rgba(0,0,0,0.20);
+  --cd-shadow-sm: 0 4px 24px rgba(0,0,0,0.22);
+  --cd-shadow-md: 0 4px 24px rgba(0,0,0,0.30);
+  --cd-shadow-lg: 0 12px 40px rgba(0,0,0,0.40);
+  --cd-ring: 0 0 0 1px rgba(250,249,245,0.10);
+}
+
+/* Smooth cross-fade when the theme flips */
+html {
+  transition: background-color var(--cd-motion-base) var(--cd-ease);
+}
+.cd-app,
+.cd-app * {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: var(--cd-motion-base);
+  transition-timing-function: var(--cd-ease);
+}

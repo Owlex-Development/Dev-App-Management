@@ -55,8 +55,17 @@ object Palettes {
         bg = Color(0xFF0F0F11), panel = Color(0xFF1A1A1D), panelBorder = Color(0xFF2E2E33), pill = Color(0xFF2A2A2E),
         ink = Color(0xFFF2F2F4), onInk = Color(0xFF141416), muted = Color(0xFFA1A1A9),
         line = Color(0xFF2E2E33), stroke = Color(0xFF737379), inactive = Color(0xFFA1A1A9), accent = Color(0xFF38BDF8), bar = Color(0xFF232327))
+    // Claude design system (Owlex-Data tokens): warm parchment / charcoal surfaces, a single clay accent.
+    val Claude = Palette("claude", R.string.theme_claude, false,
+        bg = Color(0xFFF0EEE6), panel = Color(0xFFFAF9F5), panelBorder = Color(0xFFE3DACC), pill = Color(0xFFFAF9F5),
+        ink = Color(0xFF141413), onInk = Color(0xFFFAF9F5), muted = Color(0xFF5E5D59),
+        line = Color(0xFFE3DACC), stroke = Color(0xFF87867F), inactive = Color(0xFF5E5D59), accent = Color(0xFFC6613F), bar = Color(0xFFE3DACC))
+    val ClaudeDark = Palette("claude_dark", R.string.theme_claude_dark, true,
+        bg = Color(0xFF262620), panel = Color(0xFF30302E), panelBorder = Color(0xFF3D3D3A), pill = Color(0xFF3E3D38),
+        ink = Color(0xFFFAF9F5), onInk = Color(0xFF141413), muted = Color(0xFFB0AEA5),
+        line = Color(0xFF3D3D3A), stroke = Color(0xFF9A988F), inactive = Color(0xFFB0AEA5), accent = Color(0xFFD97757), bar = Color(0xFF1F1E1D))
 
-    val all = listOf(White, Gray, Sand, Sage, Sky, Dark)
+    val all = listOf(White, Gray, Sand, Sage, Sky, Dark, Claude, ClaudeDark)
     fun byId(id: String): Palette = all.firstOrNull { it.id == id } ?: Sky
 }
 

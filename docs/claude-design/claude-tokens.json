@@ -1,0 +1,168 @@
+{
+  "$schema": "https://raw.githubusercontent.com/design-tokens/community-group/main/format/design-tokens.json",
+  "name": "claude-design-system",
+  "version": "1.0.0",
+  "description": "A faithful, token-for-token recreation of the Claude (claude.ai) PWA design language. Light and dark themes included.",
+  "color": {
+    "primitive": {
+      "clay": {
+        "50": "#FBF0EB",
+        "100": "#F6DCCF",
+        "200": "#ECBFA6",
+        "300": "#E09A77",
+        "500": "#D97757",
+        "600": "#C6613F",
+        "700": "#B2583B"
+      },
+      "ivory": {
+        "25": "#FAF9F5",
+        "50": "#F0EEE6",
+        "75": "#F5E3C7",
+        "100": "#E3DACC"
+      },
+      "slate": {
+        "900": "#141413",
+        "800": "#1F1E1D",
+        "700": "#262620",
+        "600": "#30302E",
+        "550": "#3A3934",
+        "500": "#3D3D3A",
+        "400": "#5E5D59",
+        "300": "#87867F",
+        "200": "#B0AEA5",
+        "100": "#CCCBC8"
+      },
+      "semantic": {
+        "success": "#17A34A",
+        "warning": "#EAB308",
+        "danger": "#B53333",
+        "focus": "#3898EC"
+      }
+    },
+    "semantic": {
+      "light": {
+        "bg": {
+          "app": "#F0EEE6",
+          "sidebar": "#E3DACC",
+          "elevated": "#FAF9F5",
+          "feature": "#F5E3C7",
+          "hover": "rgba(20,20,19,0.05)",
+          "selected": "rgba(20,20,19,0.03)"
+        },
+        "bubble": { "user": "#FAF9F5" },
+        "code": { "bg": "#191918", "text": "#E3DACC", "border": "rgba(250,249,245,0.08)" },
+        "text": {
+          "primary": "#141413",
+          "secondary": "#3D3D3A",
+          "muted": "#5E5D59",
+          "tertiary": "#87867F",
+          "faint": "#B0AEA5"
+        },
+        "border": {
+          "subtle": "rgba(20,20,19,0.07)",
+          "hairline": "#E3DACC",
+          "default": "#C5C2B6",
+          "strong": "#87867F"
+        },
+        "accent": {
+          "default": "#D97757",
+          "hover": "#C6613F",
+          "pressed": "#B2583B",
+          "soft": "rgba(217,119,87,0.10)",
+          "on": "#FAF9F5"
+        },
+        "feedback": { "danger": "#B53333", "dangerSoft": "rgba(181,51,51,0.10)", "success": "#17A34A" },
+        "focusRing": "rgba(56,152,236,0.30)"
+      },
+      "dark": {
+        "bg": {
+          "app": "#262620",
+          "sidebar": "#1F1E1D",
+          "elevated": "#30302E",
+          "feature": "#3A3934",
+          "hover": "rgba(250,249,245,0.06)",
+          "selected": "rgba(250,249,245,0.04)"
+        },
+        "bubble": { "user": "#3E3D38" },
+        "code": { "bg": "#141413", "text": "#E3DACC", "border": "rgba(250,249,245,0.10)" },
+        "text": {
+          "primary": "#FAF9F5",
+          "secondary": "#B0AEA5",
+          "muted": "#87867F",
+          "tertiary": "#7C7B72",
+          "faint": "#5E5D59"
+        },
+        "border": {
+          "subtle": "rgba(250,249,245,0.10)",
+          "hairline": "#2B2A27",
+          "default": "#3D3D3A",
+          "strong": "#56554D"
+        },
+        "accent": {
+          "default": "#D97757",
+          "hover": "#E58663",
+          "pressed": "#C6613F",
+          "soft": "rgba(217,119,87,0.16)",
+          "on": "#FAF9F5"
+        },
+        "feedback": { "danger": "#CC6666", "dangerSoft": "rgba(204,102,102,0.14)", "success": "#58A56F" },
+        "focusRing": "rgba(56,152,236,0.35)"
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "serif": {
+        "value": "\"Source Serif 4\", \"Anthropic Serif\", \"Copernicus\", \"Tiempos\", Georgia, \"Times New Roman\", serif",
+        "note": "Free substitute for Anthropic Serif / Copernicus. Weights 400 & 600 only — 600 is the ceiling."
+      },
+      "sans": {
+        "value": "\"Archivo\", \"Anthropic Sans\", \"Styrene B\", Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+        "note": "Free substitute for Anthropic Sans / Styrene. Weights 400-700."
+      },
+      "mono": {
+        "value": "\"JetBrains Mono\", \"Anthropic Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "note": "Reserved strictly for code."
+      }
+    },
+    "scale": {
+      "display": { "family": "serif", "weight": 400, "size": 32, "lineHeight": 1.2, "tracking": "0px" },
+      "h1": { "family": "serif", "weight": 600, "size": 24, "lineHeight": 1.3, "tracking": "-0.05px" },
+      "h2": { "family": "serif", "weight": 600, "size": 22, "lineHeight": 1.35, "tracking": "0px" },
+      "h3": { "family": "sans", "weight": 600, "size": 18, "lineHeight": 1.4, "tracking": "0px" },
+      "body": { "family": "sans", "weight": 400, "size": 16, "lineHeight": 1.6, "tracking": "-0.08px" },
+      "bodySm": { "family": "sans", "weight": 400, "size": 14, "lineHeight": 1.5, "tracking": "0px" },
+      "caption": { "family": "sans", "weight": 400, "size": 12, "lineHeight": 1.4, "tracking": "-0.1px" },
+      "label": { "family": "sans", "weight": 500, "size": 12, "lineHeight": 1.4, "tracking": "0.12px" },
+      "mono": { "family": "mono", "weight": 400, "size": 13, "lineHeight": 1.6, "tracking": "0px" }
+    }
+  },
+  "space": {
+    "1": 4, "2": 8, "3": 12, "4": 16, "5": 20, "6": 24,
+    "8": 32, "10": 40, "12": 48, "16": 64, "24": 96, "32": 128
+  },
+  "radius": {
+    "sm": 8, "md": 12, "lg": 16, "xl": 24, "pill": 999
+  },
+  "shadow": {
+    "xs": "0 1px 2px rgba(20,20,19,0.04)",
+    "sm": "0 4px 24px rgba(20,20,19,0.05)",
+    "md": "0 4px 24px rgba(20,20,19,0.08)",
+    "lg": "0 12px 40px rgba(20,20,19,0.12)",
+    "ring": "0 0 0 1px #CCCBC8",
+    "note": "Claude elevates through surface tone + hairline rings, never heavy drop shadows. 'sm' is the whisper shadow."
+  },
+  "motion": {
+    "fast": "150ms",
+    "base": "200ms",
+    "slow": "300ms",
+    "ease": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  "layout": {
+    "sidebarWidth": 260,
+    "contentMax": 720,
+    "composerMax": 696,
+    "topbarHeight": 56
+  },
+  "breakpoint": { "sm": 640, "md": 768, "lg": 1024 }
+}

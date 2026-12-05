@@ -35,7 +35,7 @@ for nm in ("LightExtraColors", "DarkExtraColors"):
     blk = re.search(nm + r" = ExtraColors\((.*?)\n\)", sp, re.S).group(1)
     ex[nm] = {k: v.upper() for k, v in re.findall(r"(\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)", blk)}
 for n, d in pal.items():
-    e = ex["DarkExtraColors" if n == "Dark" else "LightExtraColors"]
+    e = ex["DarkExtraColors" if n.endswith("Dark") else "LightExtraColors"]
     for k in ("success", "warning", "info"):
         for name, a, b, lim in ((k + "/container", e[k], e[k + "Container"], 4.5), (k + "/panel", e[k], d["panel"], 4.5)):
             r = cr(a, b); flag = "FAIL" if r < lim else "ok  "; bad += r < lim
